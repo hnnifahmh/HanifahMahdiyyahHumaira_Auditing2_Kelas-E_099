@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Living Book 3D — Audit Siklus Penjualan &amp; Penagihan PT NNS 2025 (Arens Bab 14)</title>
+<style>
+  :root {
+    --desk: #d8cfc0;
+    --desk-grain: rgba(74, 56, 36, 0.06);
+    --paper: #fdfbf7;
+    --paper-alt: #f4ede2;
+    --paper-edge: #dfd4c3;
+    --ink: #2b2b2b;
+    --ink-muted: #645c52;
+    --rule: rgba(130, 114, 92, 0.14);
+    --spine: #b9aa94;
+    --accent: #1d4e89;
+    --accent-2: #b45309;
+    --danger: #b91c1c;
+    --ok: #15803d;
+    --sticky: #fef3c7;
+    --sticky-border: #eab308;
+    --flap: #ede3d2;
+    --shadow: rgba(24, 18, 12, 0.24);
+    --serif: Georgia, "Times New Roman", Times, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  body.dark {
+    --desk: #11161f;
+    --desk-grain: rgba(255, 255, 255, 0.03);
+    --paper: #1b2230;
+    --paper-alt: #151b26;
+    --paper-edge: #2d3748;
+    --ink: #e5e9f0;
+    --ink-muted: #9aa5b8;
+    --rule: rgba(148, 163, 184, 0.12);
+    --spine: #0d1118;
+    --accent: #60a5fa;
+    --accent-2: #fbbf24;
+    --danger: #f87171;
+    --ok: #4ade80;
+    --sticky: #2a2414;
+    --sticky-border: #d97706;
+    --flap: #252e40;
+    --shadow: rgba(0, 0, 0, 0.55);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 20% 15%, var(--desk-grain) 0 1px, transparent 1px),
+      linear-gradient(135deg, var(--desk) 0%, var(--paper-edge) 100%);
+    background-size: 18px 18px, 100% 100%;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+
+  /* Top Command Bar */
+  .topbar {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 12px 18px 6px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .brand-title {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .brand-sub {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .controls-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  button {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 7px;
+    border: 1px solid var(--paper-edge);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  button:hover { border-color: var(--accent); transform: translateY(-1px); }
+  button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  body.dark button.active { color: #0b1018; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  /* Chapter Ribbon Bookmarks */
+  .bookmarks {
+    max-width: 1280px;
+    margin: 4px auto 0 auto;
+    padding: 0 18px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .bm {
+    border-radius: 8px 8px 0 0;
+    border-bottom: none;
+    padding: 7px 12px;
+    font-size: 12px;
+    background: var(--paper-alt);
+    opacity: 0.82;
+  }
+  .bm.active {
+    background: var(--paper);
+    color: var(--accent);
+    border-color: var(--accent);
+    opacity: 1;
+    font-weight: 700;
+  }
+
+  /* 3D Open Physical Book Stage */
+  .book-stage {
+    max-width: 1280px;
+    margin: 0 auto 20px auto;
+    padding: 0 18px 18px 18px;
+    perspective: 1500px;
+  }
+  .book {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-radius: 12px;
+    box-shadow:
+      0 22px 44px var(--shadow),
+      inset 0 0 0 4px var(--paper-alt);
+    transform-style: preserve-3d;
+    transition: transform 0.45s cubic-bezier(0.22, 0.8, 0.3, 1);
+    overflow: hidden;
+    min-height: 610px;
+  }
+  .book.flipping-next { transform: rotateY(-7deg) scale(0.99); }
+  .book.flipping-prev { transform: rotateY(7deg) scale(0.99); }
+
+  /* Center Book Spine Shadow */
+  .book::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 50%;
+    width: 28px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, rgba(0,0,0,0.14), rgba(0,0,0,0.03), transparent);
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  /* Teacher Mode: Expand Interactive Right Page Full-Width */
+  .book.teacher-mode {
+    grid-template-columns: 0fr 1fr;
+  }
+  .book.teacher-mode::before { display: none; }
+  .book.teacher-mode .page-left {
+    display: none;
+  }
+
+  .page {
+    padding: 24px 28px 54px 28px;
+    position: relative;
+    background-image: linear-gradient(var(--rule) 1px, transparent 1px);
+    background-size: 100% 26px;
+  }
+  .page-left {
+    border-right: 1px solid var(--paper-edge);
+    background-color: var(--paper);
+  }
+  .page-right {
+    background-color: var(--paper-alt);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chap-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  h2.page-h {
+    font-family: var(--serif);
+    font-size: 21px;
+    margin: 4px 0 10px 0;
+    line-height: 1.25;
+  }
+  p.prose {
+    font-size: 14px;
+    line-height: 1.62;
+    margin: 0 0 11px 0;
+  }
+
+  .formula-card {
+    background: var(--paper-alt);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 10px 0;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .sticky-note {
+    background: var(--sticky);
+    border: 1px dashed var(--sticky-border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 12px 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    transform: rotate(-0.6deg);
+    box-shadow: 2px 4px 10px rgba(0,0,0,0.08);
+  }
+
+  /* Predict Then Reveal Interactive Paper Flap */
+  .flap-wrap {
+    margin-top: 10px;
+    border: 1px solid var(--paper-edge);
+    border-radius: 8px;
+    background: var(--flap);
+    overflow: hidden;
+  }
+  .flap-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    gap: 8px;
+  }
+  .flap-body {
+    max-height: 0;
+    overflow: hidden;
+    padding: 0 12px;
+    font-size: 12.5px;
+    line-height: 1.52;
+    background: var(--paper);
+    transition: max-height 0.35s ease, padding 0.35s ease;
+  }
+  .flap-wrap.open .flap-body {
+    max-height: 260px;
+    padding: 10px 12px;
+    border-top: 1px dashed var(--paper-edge);
+  }
+
+  /* 3D Pop-Up Stage on Right Page */
+  .popup-stage {
+    position: relative;
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-radius: 10px;
+    padding: 14px;
+    min-height: 280px;
+    perspective: 900px;
+    transform-style: preserve-3d;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.05);
+    overflow: hidden;
+  }
+  .popup-cardboard {
+    transform-style: preserve-3d;
+    transform: rotateX(10deg);
+    transition: transform 0.3s ease;
+  }
+  .popup-stage:hover .popup-cardboard {
+    transform: rotateX(4deg);
+  }
+  .cutout {
+    background: var(--paper-alt);
+    border: 1.5px solid var(--ink-muted);
+    border-radius: 8px;
+    padding: 8px 10px;
+    box-shadow: 0 8px 14px rgba(0,0,0,0.14);
+    transform: translateZ(18px);
+  }
+
+  .lab-controls {
+    background: var(--paper);
+    border: 1px solid var(--paper-edge);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+
+  .readout-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .stat {
+    background: var(--paper-alt);
+    border: 1px solid var(--paper-edge);
+    border-radius: 7px;
+    padding: 7px 9px;
+  }
+  .stat .k { font-family: var(--mono); font-size: 10px; color: var(--ink-muted); text-transform: uppercase; }
+  .stat .v { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 2px; }
+
+  .page-num {
+    position: absolute;
+    bottom: 14px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+  .page-left .page-num { left: 26px; }
+  .page-right .page-num { right: 26px; }
+
+  /* Corner Turn Triggers */
+  .corner-btn {
+    position: absolute;
+    bottom: 10px;
+    padding: 5px 10px;
+    font-size: 11px;
+    z-index: 6;
+  }
+  .corner-prev { right: 24px; }
+  .corner-next { left: 24px; }
+
+  /* Specific Pop-Up Mechanics */
+  .valve-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .valve {
+    border: 1.5px solid var(--paper-edge);
+    border-radius: 7px;
+    padding: 7px 5px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--paper);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+    transform: translateZ(14px);
+    box-shadow: 0 6px 10px rgba(0,0,0,0.12);
+    font-size: 11px;
+  }
+  .valve.fail { border-color: var(--danger); background: rgba(185, 28, 28, 0.08); }
+  .valve.pass { border-color: var(--ok); background: rgba(21, 128, 61, 0.08); }
+
+  .track-nodes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin: 10px 0;
+  }
+  .tnode {
+    border: 1px solid var(--paper-edge);
+    border-radius: 6px;
+    padding: 6px;
+    text-align: center;
+    font-size: 11px;
+    background: var(--paper-alt);
+  }
+  .tnode.lit { border-color: var(--accent); background: rgba(29, 78, 137, 0.12); font-weight: 700; }
+
+  .vessels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    align-items: end;
+    height: 155px;
+    padding: 8px 6px 0 6px;
+  }
+  .vessel-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    justify-content: flex-end;
+    gap: 5px;
+  }
+  .glass-tube {
+    width: 54px;
+    height: 112px;
+    border: 2px solid var(--ink-muted);
+    border-radius: 6px 6px 8px 8px;
+    position: relative;
+    overflow: hidden;
+    background: rgba(148, 163, 184, 0.08);
+    display: flex;
+    align-items: flex-end;
+  }
+  .liquid {
+    width: 100%;
+    transition: height 0.35s ease;
+  }
+
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    margin-bottom: 6px;
+    padding: 8px 10px;
+    font-weight: 500;
+  }
+  .quiz-opt.correct { border-color: var(--ok); background: rgba(21,128,61,0.14); }
+  .quiz-opt.wrong { border-color: var(--danger); background: rgba(185,28,28,0.14); }
+
+  @media (max-width: 920px) {
+    .book { grid-template-columns: 1fr; }
+    .book::before { display: none; }
+    .page-left { border-right: none; border-bottom: 2px dashed var(--paper-edge); }
+    .valve-row { grid-template-columns: repeat(2, 1fr); }
+    .track-nodes { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-title">Buku Hidup Interaktif 3D — Audit Siklus Penjualan &amp; Penagihan</div>
+    <div class="brand-sub">Klien: PT Niaga Nusantara Sentosa (FY 2025) · Ref: KKP A.100–D.100 &amp; Arens Ed.18 Bab 14</div>
+  </div>
+  <div class="controls-bar">
+    <button id="btn-prev">← Hal. Sebelumnya</button>
+    <button id="btn-next">Hal. Berikutnya →</button>
+    <button id="btn-teacher">Mode Pengajar: OFF</button>
+    <button id="btn-audio">Suara Kertas: ON</button>
+    <button id="btn-theme">Mode Gelap: OFF</button>
+  </div>
+</div>
+
+<div class="bookmarks" id="bookmarks"></div>
+
+<div class="book-stage">
+  <div class="book" id="book">
+    <!-- LEFT PAGE: THEORY, FORMULAS & PREDICT-THEN-REVEAL -->
+    <section class="page page-left" id="left-page"></section>
+    <!-- RIGHT PAGE: 3D POP-UP LAB -->
+    <section class="page page-right" id="right-page"></section>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ===========================================================
+     1. DOMAIN TRUTH — PT NNS 2025 KKP & ARENS CH.14
+     =========================================================== */
+  const NNS = {
+    assetsUnaudited: 5719.25, // Rp Juta
+    ebtUnaudited: 943.0,      // Rp Juta
+    grossSalesUnaudited: 12700,
+    returnsUnaudited: -185,
+    netSalesUnaudited: 12515,
+    arGrossUnaudited: 1030,
+    sampleRecorded: 670,
+    sampleAudited: 410,
+    tocs: [
+      { id: "TOC-01", label: "Otorisasi Kredit", note: "SO-1204 tanpa ttd Manajer Kredit", failed: true },
+      { id: "TOC-02", label: "Urutan BoL/Inv", note: "BOL-5503 terlewat; INV-8802 ganda", failed: true },
+      { id: "TOC-03", label: "Price List", note: "PRD-B Rp2,2 jt vs resmi Rp2,0 jt", failed: true },
+      { id: "TOC-04", label: "Prelisting Kas", note: "Tak cocok ke CRJ/Bank (-50 jt)", failed: true },
+      { id: "TOC-05", label: "Segregasi & CM", note: "Sdr. Riko terbitkan CM-1209 fiktif", failed: true }
+    ],
+    lappingTimeline: [
+      { date: "22 Des 2025", event: "PT Karya Mandiri (INV-8750) setor penuh", prelist: 75, crj: 75, bank: 75, note: "Cocok tepat waktu; belum ada defisit." },
+      { date: "24 Des 2025", event: "PT Logam Jaya (INV-8755) bayar Rp50 jt -> DIGELAPKAN", prelist: 125, crj: 75, bank: 75, note: "Sdr. Riko menahan kas Rp50 jt (tak disetor ke Bank Mandiri)." },
+      { date: "27 Des 2025", event: "UD Teknik Pratama (INV-8760) Rp50 jt -> Lapping Tahap 1", prelist: 175, crj: 125, bank: 125, note: "Setoran UD TP dipakai menutup saldo PT Logam Jaya di sub-ledger." },
+      { date: "29 Des 2025", event: "PT Baja Perkasa (INV-8762) Rp80 jt -> Lapping Tahap 2", prelist: 255, crj: 205, bank: 205, note: "Rp50 jt tutup UD TP; PT Baja hanya dikredit Rp30 jt (Proof of Cash CRJ-Bank = Rp0!)." },
+      { date: "31 Des 2025", event: "Lubang Rp50 jt ditutup CM-1209 FIKTIF (F-05)", prelist: 255, crj: 205, bank: 205, note: "Retur fiktif Rp50 jt tanpa Receiving Report menutupi sisa piutang PT Baja Perkasa." }
+    ],
+    pajes: [
+      { id: "PAJE-01", desc: "F-01 Selisih Harga INV-8802", debit: 10, credit: 10, dNetSales: -10, dAR: -10, active: true },
+      { id: "PAJE-02", desc: "F-02 Duplikat SJ-2025-1203", debit: 110, credit: 110, dNetSales: -110, dAR: -110, active: true },
+      { id: "PAJE-03", desc: "F-03 Belum Kirim INV-8803", debit: 240, credit: 240, dNetSales: -240, dAR: -240, active: true },
+      { id: "PAJE-04", desc: "F-04 Unbilled BOL-5503", debit: 100, credit: 100, dNetSales: +100, dAR: +100, active: true },
+      { id: "PAJE-05", desc: "F-05 CM-1209 Fiktif (Klaim Riko)", debit: 50, credit: 50, dNetSales: +50, dAR: 0, active: true }
+    ],
+    quiz: [
+      {
+        q: "Mengapa Proof of Cash (CRJ vs. Bank) PT NNS berselisih Rp0 padahal terjadi penggelapan kas Rp50 juta?",
+        opts: [
+          "Karena bank terlambat mencatat setoran dalam perjalanan akhir tahun",
+          "Karena kas Rp50 juta dari PT Logam Jaya (24 Des) dicuri sebelum dicatat di CRJ, sehingga CRJ dan Bank sama-sama Rp205 juta",
+          "Karena retur CM-1209 menambah saldo rekening koran Bank Mandiri"
+        ],
+        ans: 1,
+        fb: "Tepat! Sesuai Arens Bab 14, Proof of Cash tidak mendeteksi kas yang tidak pernah dicatat di jurnal; perbandingan dengan Prelisting (Rp255 jt) membongkar defisit Rp50 jt."
+      },
+      {
+        q: "Untuk menemukan pengiriman yang belum ditagih seperti F-04 (BOL-5503 senilai Rp100 juta), dari manakah arah pengujian (Figure 14-4 Arens) harus dimulai?",
+        opts: [
+          "Dari Jurnal Penjualan (SJ) ditelusuri mundur ke BoL (Vouching)",
+          "Dari Bill of Lading (BoL) di gudang ditelusuri maju ke Faktur & Jurnal Penjualan (Tracing)",
+          "Dari konfirmasi negatif pelanggan bersaldo nol"
+        ],
+        ans: 1,
+        fb: "Benar! Tracing dari dokumen pengiriman (BoL) ke jurnal menguji asersi Completeness (kelengkapan tagihan)."
+      },
+      {
+        q: "Total dampak neto Proposed AJE terhadap Penjualan Neto & EBT adalah -Rp210 juta (4,45× PM). Apa implikasi jika manajemen PT NNS menolak membukukan AJE tersebut?",
+        opts: [
+          "Tetap terbitkan Opini Wajar Tanpa Pengecualian (SA 700)",
+          "Tunda selamanya tanpa menerbitkan laporan",
+          "Wajib menerbitkan Opini Termodifikasi sesuai SA 705 karena salah saji material tidak dikoreksi"
+        ],
+        ans: 2,
+        fb: "Sempurna! Salah saji neto Rp210 juta melampaui PM (Rp47,15 jt) sebesar 4,45× sehingga memicu modifikasi opini SA 705 bila tidak dikoreksi."
+      }
+    ]
+  };
+
+  /* ===========================================================
+     2. STATE & WEB AUDIO API PAPER RUFFLE SYNTHESIZER
+     =========================================================== */
+  const state = {
+    chapter: 0,
+    teacherMode: false,
+    dark: false,
+    audioOn: true,
+    pmPct: 5.0,
+    tePct: 50,
+    direction: "VOUCHING",
+    lapStep: 4,
+    quizIdx: 0,
+    score: 0,
+    answered: [null, null, null],
+    flapsOpen: {}
+  };
+
+  let audioCtx = null;
+  function playPaperFlip() {
+    if (!state.audioOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      const dur = 0.14;
+      const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const env = Math.sin((i / data.length) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.16;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 1400;
+      src.connect(filter);
+      filter.connect(audioCtx.destination);
+      src.start();
+    } catch (_) {}
+  }
+
+  /* ===========================================================
+     3. CHAPTER DEFINITIONS (5 CHAPTERS — FACING PAGES)
+     =========================================================== */
+  const chapters = [
+    { tab: "Bab 1 · A.100", title: "Paradoks Saldo & Kalibrasi Materialitas (A.100)" },
+    { tab: "Bab 2 · B.200", title: "Lima Gerbang Pengendalian Internal (B.200)" },
+    { tab: "Bab 3 · C.100", title: "Rel Kembar Vouching vs. Tracing (Fig. 14-4)" },
+    { tab: "Bab 4 · C.200", title: "Titik Buta Proof of Cash & Estafet Lapping" },
+    { tab: "Bab 5 · D.100", title: "Tantangan AJE & Kunci Quality Gate SA 700" }
+  ];
+
+  function renderBookmarks() {
+    const el = document.getElementById("bookmarks");
+    el.innerHTML = chapters.map((c, i) =>
+      `<button class="bm ${state.chapter === i ? "active" : ""}" data-ch="${i}">${c.tab}</button>`
+    ).join("");
+    el.querySelectorAll(".bm").forEach(b => {
+      b.addEventListener("click", () => goChapter(+b.dataset.ch));
+    });
+  }
+
+  function makeFlap(id, q, ans) {
+    const open = !!state.flapsOpen[id];
+    return `
+      <div class="flap-wrap ${open ? "open" : ""}" data-flap="${id}">
+        <div class="flap-head">
+          <span>Prediksi lalu Ungkap: ${q}</span>
+          <span>${open ? "▲ Tutup" : "▼ Buka Lipatan"}</span>
+        </div>
+        <div class="flap-body">${ans}</div>
+      </div>
+    `;
+  }
+
+  function render() {
+    renderBookmarks();
+    const left = document.getElementById("left-page");
+    const right = document.getElementById("right-page");
+    const ch = state.chapter;
+
+    if (ch === 0) {
+      const pm = (NNS.ebtUnaudited * (state.pmPct / 100));
+      const asset1 = NNS.assetsUnaudited * 0.01;
+      const te = pm * (state.tePct / 100);
+      const sum = te * 0.05;
+
+      left.innerHTML = `
+        <div class="chap-tag">Bab 1 · Perencanaan &amp; Materialitas (KKP A.100 — SA 320)</div>
+        <h2 class="page-h">Mengapa Selisih <bdi dir="ltr">Proof of Cash = Rp0</bdi> Tetap Menyimpan Salah Saji <bdi dir="ltr">4,45× PM</bdi>?</h2>
+        <p class="prose">Pada buku besar PT NNS per <bdi dir="ltr">31 Desember 2025</bdi>, seluruh piutang tampak segar di kategori <bdi dir="ltr">0–30 hari</bdi> dan setoran bank cocok dengan jurnal kas. Namun prosedur analitis awal memicu kewaspadaan terhadap lonjakan penjualan akhir tahun.</p>
+        <p class="prose">Sebagai entitas berorientasi laba, auditor mengkalibrasi <strong>Planning Materiality (PM)</strong> memakai tolok ukur konservatif terhadap <strong>EBT Unaudited</strong> (<bdi dir="ltr">Rp943,00 juta</bdi>) dibanding pembanding <bdi dir="ltr">1% Total Aset</bdi> (<bdi dir="ltr">Rp57,19 juta</bdi>).</p>
+        <div class="formula-card">
+          PM = <bdi dir="ltr">5% × Rp943.000.000 = Rp47.150.000</bdi><br>
+          TE = <bdi dir="ltr">50% × PM = Rp23.575.000</bdi> (batas bawah krn CR Tinggi)<br>
+          SUM = <bdi dir="ltr">5% × TE = Rp1.178.750</bdi> (ambang pencatatan salah saji)
+        </div>
+        <div class="sticky-note">
+          <strong>Catatan Tepi (SA 320):</strong> Setiap selisih di atas <bdi dir="ltr">SUM</bdi> wajib dicatat; temuan di atas <bdi dir="ltr">TE</bdi> memicu usulan AJE dan perluasan sampel!
+        </div>
+        ${makeFlap("ch1",
+          "Jika PM dari EBT (Rp47,15 jt) lebih kecil daripada 1% Total Aset (Rp57,19 jt), mana yang dipakai?",
+          "<strong>Pilih Rp47.150.000 (konservatif).</strong> Semakin kecil ambang materialitas, semakin banyak bukti yang dikumpulkan untuk melindungi keputusan pengguna laporan keuangan."
+        )}
+        <div class="page-num">Halaman <bdi dir="ltr">1</bdi></div>
+        <button class="corner-btn corner-next" data-nav="next">Balik →</button>
+      `;
+
+      right.innerHTML = `
+        <div class="chap-tag">Laboratorium Kalibrasi Pop-Up 3D (A.100)</div>
+        <div class="popup-stage">
+          <div class="popup-cardboard">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+              <div class="cutout" style="border-color:var(--accent);">
+                <div style="font-family:var(--mono); font-size:10px; color:var(--accent); font-weight:700;">TOLOK UKUR TERPILIH</div>
+                <div style="font-size:16px; font-weight:700; margin:4px 0;"><bdi dir="ltr">Rp${pm.toFixed(2)} Jt</bdi></div>
+                <div style="font-size:11px; color:var(--ink-muted);"><bdi dir="ltr">${state.pmPct.toFixed(1)}% × EBT (Rp943 Jt)</bdi></div>
+              </div>
+              <div class="cutout">
+                <div style="font-family:var(--mono); font-size:10px; color:var(--ink-muted); font-weight:700;">PEMBANDING ASET (1%)</div>
+                <div style="font-size:16px; font-weight:700; margin:4px 0;"><bdi dir="ltr">Rp${asset1.toFixed(2)} Jt</bdi></div>
+                <div style="font-size:11px; color:var(--ink-muted);"><bdi dir="ltr">1% × Rp5.719,25 Jt</bdi></div>
+              </div>
+            </div>
+            <div class="cutout" style="margin-top:12px;">
+              <div style="font-family:var(--mono); font-size:11px; margin-bottom:6px;">
+                Rasio Dampak Temuan Neto (<bdi dir="ltr">Rp210,00 Jt</bdi>) terhadap PM Saat Ini:
+                <strong style="color:var(--danger);"><bdi dir="ltr">${(210 / pm).toFixed(2)}× PM</bdi></strong>
+              </div>
+              <div style="height:14px; background:var(--paper); border:1px solid var(--paper-edge); border-radius:99px; overflow:hidden;">
+                <div style="height:100%; width:${Math.min(100, (pm / 210) * 100)}%; background:var(--accent);"></div>
+              </div>
+              <div style="font-size:11px; color:var(--ink-muted); margin-top:4px;">Bilah biru = batas PM (<bdi dir="ltr">Rp${pm.toFixed(2)} Jt</bdi>) dibanding salah saji neto PT NNS (<bdi dir="ltr">Rp210 Jt</bdi>).</div>
+            </div>
+          </div>
+        </div>
+        <div class="lab-controls">
+          <div class="slider-row">
+            <span>Persentase PM (EBT): <strong><bdi dir="ltr">${state.pmPct.toFixed(1)}%</bdi></strong></span>
+            <input type="range" id="sl-pm" min="3" max="7" step="0.5" value="${state.pmPct}" />
+          </div>
+          <div class="slider-row">
+            <span>Rasio TE (% dari PM): <strong><bdi dir="ltr">${state.tePct}%</bdi></strong></span>
+            <input type="range" id="sl-te" min="50" max="75" step="5" value="${state.tePct}" />
+          </div>
+          <div class="readout-grid">
+            <div class="stat"><div class="k">Performance Materiality (TE)</div><div class="v"><bdi dir="ltr">Rp${te.toFixed(3)} Jt</bdi></div></div>
+            <div class="stat"><div class="k">Trivial Threshold (SUM 5%)</div><div class="v"><bdi dir="ltr">Rp${sum.toFixed(3)} Jt</bdi></div></div>
+          </div>
+        </div>
+        <div class="page-num">Halaman <bdi dir="ltr">2</bdi></div>
+      `;
+
+      document.getElementById("sl-pm").addEventListener("input", e => { state.pmPct = +e.target.value; render(); });
+      document.getElementById("sl-te").addEventListener("input", e => { state.tePct = +e.target.value; render(); });
+    }
+
+    else if (ch === 1) {
+      const failCount = NNS.tocs.filter(t => t.failed).length;
+      const avgScore = ((failCount * 3 + (5 - failCount) * 1) / 5).toFixed(2);
+      const isHigh = failCount > 0;
+
+      left.innerHTML = `
+        <div class="chap-tag">Bab 2 · Pengendalian Internal &amp; TOC (KKP B.200 — Bab 14 Arens)</div>
+        <h2 class="page-h">Lima Gerbang Kontrol Bab 14 &amp; Penetapan <bdi dir="ltr">Control Risk</bdi></h2>
+        <p class="prose">Menurut <strong>Bab 14 Arens</strong>, siklus penjualan dan penagihan mencakup <bdi dir="ltr">5</bdi> kelas transaksi serta <bdi dir="ltr">8</bdi> fungsi bisnis—mulai dari penerimaan pesanan, otorisasi kredit, pengiriman, penagihan, hingga pemrosesan kas dan retur.</p>
+        <p class="prose">Hasil <em>Test of Controls</em> pada PT NNS membuktikan <bdi dir="ltr">5 dari 5</bdi> pengendalian kunci gagal (rata-rata skor <bdi dir="ltr">3,00</bdi>), sehingga sesuai <strong>SA 330</strong> auditor menolak ketergantungan kontrol.</p>
+        <div class="formula-card">
+          Skor Risiko B.200 = <bdi dir="ltr">Σ(Skor TOC) / 5 = 15 / 5 = 3,00 (MAKSIMUM)</bdi><br>
+          Strategi SA 330: <em>Substantive Approach</em> &amp; perluas ukuran sampel.
+        </div>
+        <div class="sticky-note">
+          <strong>Poin Kunci Bab 14:</strong> Kegagalan pemisahan tugas pada Sdr. Riko (pegang kas + catat CRJ + ubah AR + terbitkan Credit Memo) membuka celah penggelapan.
+        </div>
+        ${makeFlap("ch2",
+          "Jika kontrol harga (TOC-03) gagal, bisakah auditor tetap mengandalkan pengujian analitis saja?",
+          "<strong>Tidak cukup!</strong> Ketika Control Risk tinggi dan terdapat risiko kecurangan pengakuan pendapatan (ISA 240), auditor wajib melakukan pengujian substantif rinci atas transaksi dan konfirmasi saldo."
+        )}
+        <div class="page-num">Halaman <bdi dir="ltr">3</bdi></div>
+        <button class="corner-btn corner-next" data-nav="next">Balik →</button>
+      `;
+
+      right.innerHTML = `
+        <div class="chap-tag">Simulasi 5 Katup Pengendalian Pop-Up 3D (Klik Katup untuk Uji Skenario)</div>
+        <div class="popup-stage">
+          <div class="popup-cardboard">
+            <div class="cutout">
+              <div style="font-size:12px; font-weight:700;">Blok Katup Pengendalian Kunci (KKP B.200)</div>
+              <div style="font-size:11px; color:var(--ink-muted);">Klik masing-masing katup untuk menyimulasikan perbaikan pengendalian vs. temuan aktual PT NNS:</div>
+              <div class="valve-row">
+                ${NNS.tocs.map((t, i) => `
+                  <div class="valve ${t.failed ? "fail" : "pass"}" data-toc="${i}">
+                    <div style="font-family:var(--mono); font-weight:700;">${t.id}</div>
+                    <div style="margin:3px 0; font-weight:600;">${t.label}</div>
+                    <div style="font-size:10px; color:${t.failed ? "var(--danger)" : "var(--ok)"}; font-weight:700;">
+                      ${t.failed ? "GAGAL (3)" : "EFEKTIF (1)"}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            <div class="cutout" style="margin-top:12px;">
+              <div style="font-size:11px; font-family:var(--mono); color:var(--ink-muted);">RINGKASAN DAMPAK KE STRATEGI AUDIT (SA 330):</div>
+              <div style="font-size:14px; font-weight:700; margin-top:4px; color:${isHigh ? "var(--danger)" : "var(--ok)"};">
+                ${isHigh
+                  ? `Control Risk: TINGGI (${avgScore}/3,00) — Tolak ketergantungan kontrol, perluas pengujian substantif!`
+                  : `Control Risk: RENDAH (${avgScore}/3,00) — Boleh kurangi luas pengujian substantif rinci.`}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lab-controls">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span>Kontrol Gagal: <strong><bdi dir="ltr">${failCount} / 5</bdi></strong></span>
+            <button id="btn-reset-toc">Reset ke Kondisi Aktual PT NNS (5/5 Gagal)</button>
+          </div>
+          <div class="readout-grid">
+            <div class="stat"><div class="k">Skor Risiko Rata-Rata</div><div class="v"><bdi dir="ltr">${avgScore}</bdi></div></div>
+            <div class="stat"><div class="k">Rekomendasi TE (% PM)</div><div class="v"><bdi dir="ltr">${isHigh ? "50% (Batas Bawah)" : "75%"}</bdi></div></div>
+          </div>
+        </div>
+        <div class="page-num">Halaman <bdi dir="ltr">4</bdi></div>
+      `;
+
+      right.querySelectorAll(".valve").forEach(v => {
+        v.addEventListener("click", () => {
+          const idx = +v.dataset.toc;
+          NNS.tocs[idx].failed = !NNS.tocs[idx].failed;
+          render();
+        });
+      });
+      document.getElementById("btn-reset-toc").addEventListener("click", () => {
+        NNS.tocs.forEach(t => t.failed = true);
+        render();
+      });
+    }
+
+    else if (ch === 2) {
+      const isVouch = state.direction === "VOUCHING";
+      left.innerHTML = `
+        <div class="chap-tag">Bab 3 · Arah Pengujian Bab 14 (Figure 14-4 Arens &amp; KKP C.100)</div>
+        <h2 class="page-h">Rel Kembar: <bdi dir="ltr">Vouching</bdi> vs. <bdi dir="ltr">Tracing</bdi></h2>
+        <p class="prose">Menurut <strong>Figure 14-4 Arens</strong>, titik awal pengujian menentukan asersi yang diuji. Pengujian dari jurnal mundur ke dokumen sumber (<em>Vouching</em>) menguji <strong>Occurrence</strong>, sedangkan dari surat jalan maju ke jurnal (<em>Tracing</em>) menguji <strong>Completeness</strong>.</p>
+        <p class="prose">Dari sampel penjualan <bdi dir="ltr">26–31 Des 2025</bdi> sebesar <bdi dir="ltr">Rp670 juta</bdi>, nilai seharusnya hanyalah <bdi dir="ltr">Rp410 juta</bdi> (lebih catat neto <bdi dir="ltr">Rp260 juta</bdi> atau <bdi dir="ltr">5,51× PM</bdi>).</p>
+        <div class="formula-card">
+          Vouching (SJ → BoL): Deteksi <bdi dir="ltr">F-01 (-10 jt), F-02 (-110 jt), F-03 (-240 jt)</bdi><br>
+          Tracing (BoL → SJ): Deteksi <bdi dir="ltr">F-04 (+100 jt / BOL-5503)</bdi><br>
+          Neto Sampel = <bdi dir="ltr">Rp410 jt - Rp670 jt = -Rp260.000.000</bdi>
+        </div>
+        ${makeFlap("ch3",
+          "Miskonsepsi Umum: Bisakah F-04 (BOL-5503 Rp100 jt belum ditagih) ditemukan dengan menelusuri sampel dari Jurnal Penjualan?",
+          "<strong>Tidak bisa!</strong> Karena BOL-5503 tidak pernah masuk ke Jurnal Penjualan, memilih sampel dari jurnal pasti melewatkannya. Auditor <em>wajib</em> memulai dari populasi fisik <em>Bill of Lading</em> di gudang (<em>Tracing</em>)."
+        )}
+        <div class="page-num">Halaman <bdi dir="ltr">5</bdi></div>
+        <button class="corner-btn corner-next" data-nav="next">Balik →</button>
+      `;
+
+      right.innerHTML = `
+        <div class="chap-tag">Simulasi Pop-Up Rel Arah Pengujian (Arens Figure 14-4)</div>
+        <div class="popup-stage">
+          <div class="popup-cardboard">
+            <div style="display:flex; gap:8px; margin-bottom:8px;">
+              <button id="dir-vouch" class="${isVouch ? "active" : ""}">← VOUCHING (Occurrence)</button>
+              <button id="dir-trace" class="${!isVouch ? "active" : ""}">TRACING (Completeness) →</button>
+            </div>
+            <div class="cutout">
+              <div style="font-family:var(--mono); font-size:11px; font-weight:700; color:var(--accent);">
+                ${isVouch ? "ARAH: JURNAL PENJUALAN (SJ) ──▶ FAKTUR ──▶ SURAT JALAN (BoL)" : "ARAH: SURAT JALAN (BoL) ──▶ FAKTUR ──▶ JURNAL PENJUALAN (SJ)"}
+              </div>
+              <div class="track-nodes">
+                <div class="tnode ${!isVouch ? "lit" : ""}">1. Gudang (BoL)<br><small>BOL-5501..5504</small></div>
+                <div class="tnode">2. Sales Order<br><small>Otorisasi Kredit</small></div>
+                <div class="tnode">3. Faktur (INV)<br><small>Price List</small></div>
+                <div class="tnode ${isVouch ? "lit" : ""}">4. Jurnal (SJ)<br><small>Buku Besar 4110</small></div>
+              </div>
+              <div style="font-size:12px; line-height:1.5; padding-top:4px; border-top:1px dashed var(--paper-edge);">
+                ${isVouch
+                  ? `<strong>Temuan Jalur Vouching:</strong><br>• <bdi dir="ltr">F-01 (SJ-1202)</bdi>: Salah harga PRD-B (<bdi dir="ltr">-Rp10 jt</bdi>).<br>• <bdi dir="ltr">F-02 (SJ-1203)</bdi>: Faktur INV-8802 dijurnal ganda (<bdi dir="ltr">-Rp110 jt</bdi>).<br>• <bdi dir="ltr">F-03 (SJ-1204 / INV-8803)</bdi>: Diakui 30 Des tanpa BoL &amp; tanpa kredit (<bdi dir="ltr">-Rp240 jt</bdi>).`
+                  : `<strong>Temuan Jalur Tracing:</strong><br>• <bdi dir="ltr">F-04 (BOL-5503)</bdi>: <bdi dir="ltr">80 unit PRD-C</bdi> milik PT Logam Jaya sudah terkirim <bdi dir="ltr">30 Des 2025</bdi>, tetapi belum dibuatkan faktur &amp; belum masuk SJ (<bdi dir="ltr">+Rp100 jt</bdi>).`}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lab-controls">
+          <div class="readout-grid">
+            <div class="stat"><div class="k">Sampel Tercatat vs. Audit</div><div class="v"><bdi dir="ltr">Rp670 Jt vs Rp410 Jt</bdi></div></div>
+            <div class="stat"><div class="k">Lebih Catat Neto (Bruto)</div><div class="v" style="color:var(--danger)"><bdi dir="ltr">-Rp260 Jt (5,51× PM)</bdi></div></div>
+          </div>
+        </div>
+        <div class="page-num">Halaman <bdi dir="ltr">6</bdi></div>
+      `;
+
+      document.getElementById("dir-vouch").addEventListener("click", () => { state.direction = "VOUCHING"; render(); });
+      document.getElementById("dir-trace").addEventListener("click", () => { state.direction = "TRACING"; render(); });
+    }
+
+    else if (ch === 3) {
+      const step = NNS.lappingTimeline[state.lapStep];
+      const maxH = 260;
+      left.innerHTML = `
+        <div class="chap-tag">Bab 4 · Kecurangan Kas, Lapping &amp; Konfirmasi SA 505 (KKP C.200)</div>
+        <h2 class="page-h">Mengapa <bdi dir="ltr">Proof of Cash</bdi> Lolos &amp; Bagaimana <bdi dir="ltr">Lapping</bdi> Ditutup <bdi dir="ltr">CM-1209</bdi>?</h2>
+        <p class="prose">Sesuai <strong>Bab 14 Arens</strong>, <em>Proof of Cash Receipts</em> hanya membandingkan jurnal kas (<bdi dir="ltr">CRJ = Rp205 jt</bdi>) dengan setoran bank (<bdi dir="ltr">Rp205 jt</bdi>) sehingga selisihnya nol. Kecurangan baru terbongkar lewat rekonsiliasi <strong>Prelisting</strong> resepsionis (<bdi dir="ltr">Rp255 jt</bdi>).</p>
+        <p class="prose">Sdr. Riko menggelapkan setoran <bdi dir="ltr">Rp50 jt</bdi> (24 Des), menambalnya secara estafet (*lapping* 27 &amp; 29 Des), lalu menerbitkan <em>Credit Memo</em> fiktif <bdi dir="ltr">CM-1209</bdi> (<bdi dir="ltr">Rp50 jt</bdi>) tanpa <em>Receiving Report</em>.</p>
+        <div class="formula-card">
+          Proof of Cash = <bdi dir="ltr">CRJ (205 jt) - Bank (205 jt) = Rp0</bdi><br>
+          Defisit Tersembunyi = <bdi dir="ltr">Prelisting (255 jt) - Bank (205 jt) = Rp50.000.000</bdi>
+        </div>
+        ${makeFlap("ch4",
+          "Miskonsepsi Umum: Jika CRJ = Rekening Koran Bank (Rp205 juta), apakah artinya seluruh kas pelanggan aman?",
+          "<strong>Salah besar!</strong> <em>Proof of Cash</em> buta terhadap uang yang dicuri <em>sebelum</em> dijurnal. Pelacakan dari sumber independen (<em>Prelisting</em>) dan pemeriksaan asersi <em>Occurrence</em> atas <em>Credit Memo</em> (Arens Obj. 14-4) adalah kuncinya."
+        )}
+        <div class="page-num">Halaman <bdi dir="ltr">7</bdi></div>
+        <button class="corner-btn corner-next" data-nav="next">Balik →</button>
+      `;
+
+      right.innerHTML = `
+        <div class="chap-tag">Komparator Pop-Up 3 Bejana Kas &amp; Lini Waktu Lapping (22–31 Des 2025)</div>
+        <div class="popup-stage">
+          <div class="popup-cardboard">
+            <div class="vessels">
+              <div class="vessel-col">
+                <div class="glass-tube"><div class="liquid" style="height:${(step.prelist / maxH) * 100}%; background:var(--accent-2);"></div></div>
+                <div style="font-family:var(--mono); font-size:10.5px; font-weight:700;">PRELIST: <bdi dir="ltr">${step.prelist} Jt</bdi></div>
+              </div>
+              <div class="vessel-col">
+                <div class="glass-tube"><div class="liquid" style="height:${(step.crj / maxH) * 100}%; background:var(--accent);"></div></div>
+                <div style="font-family:var(--mono); font-size:10.5px; font-weight:700;">CRJ RIKO: <bdi dir="ltr">${step.crj} Jt</bdi></div>
+              </div>
+              <div class="vessel-col">
+                <div class="glass-tube"><div class="liquid" style="height:${(step.bank / maxH) * 100}%; background:var(--ok);"></div></div>
+                <div style="font-family:var(--mono); font-size:10.5px; font-weight:700;">BANK: <bdi dir="ltr">${step.bank} Jt</bdi></div>
+              </div>
+            </div>
+            <div class="cutout" style="margin-top:10px;">
+              <div style="font-family:var(--mono); font-size:11px; color:var(--danger); font-weight:700;">${step.date} · ${step.event}</div>
+              <div style="font-size:12px; margin-top:4px;">${step.note}</div>
+            </div>
+          </div>
+        </div>
+        <div class="lab-controls">
+          <div class="slider-row">
+            <span>Geser Lini Waktu Lapping: <strong>${step.date}</strong></span>
+            <input type="range" id="sl-lap" min="0" max="4" step="1" value="${state.lapStep}" />
+          </div>
+          <div class="readout-grid">
+            <div class="stat"><div class="k">Selisih Proof of Cash (CRJ-Bank)</div><div class="v"><bdi dir="ltr">Rp${step.crj - step.bank} Jt</bdi></div></div>
+            <div class="stat"><div class="k">Kas Digelapkan (Prelist-Bank)</div><div class="v" style="color:var(--danger)"><bdi dir="ltr">Rp${step.prelist - step.bank} Jt</bdi></div></div>
+          </div>
+        </div>
+        <div class="page-num">Halaman <bdi dir="ltr">8</bdi></div>
+      `;
+
+      document.getElementById("sl-lap").addEventListener("input", e => { state.lapStep = +e.target.value; render(); });
+    }
+
+    else {
+      // CHAPTER 5: CHALLENGE MODE + PROPOSED AJE & QUALITY GATE (D.100)
+      const qObj = NNS.quiz[state.quizIdx];
+      const chosen = state.answered[state.quizIdx];
+      const totD = NNS.pajes.filter(p => p.active).reduce((s, p) => s + p.debit, 0);
+      const dNet = NNS.pajes.filter(p => p.active).reduce((s, p) => s + p.dNetSales, 0);
+      const adjEbt = NNS.ebtUnaudited + dNet;
+      const stars = "★".repeat(state.score) + "☆".repeat(NNS.quiz.length - state.score);
+
+      left.innerHTML = `
+        <div class="chap-tag">Bab 5 · Proposed AJE &amp; Quality Gate Opini (KKP D.100 — SA 700/705)</div>
+        <h2 class="page-h">Neraca Koreksi &amp; Mode Tantangan Auditor</h2>
+        <p class="prose">Seluruh <bdi dir="ltr">5</bdi> temuan dikonsolidasikan menjadi <strong>Proposed AJE</strong> seimbang (<bdi dir="ltr">Debet = Kredit = Rp510.000.000</bdi>; <em>4/4 Integrity Checks PASS</em>) dengan dampak neto EBT turun <bdi dir="ltr">-22,27%</bdi> (<bdi dir="ltr">Rp943 jt → Rp733 jt</bdi>).</p>
+        <div class="formula-card">
+          Status Quality Gate SA 700: <strong style="color:var(--danger);">OPINI DITUNDA (PENDING)</strong><br>
+          Syarat Tertunda: Uji 100% Prelisting/CM, Prosedur Alt. C-001 &amp; C-004 (<bdi dir="ltr">Rp315 jt</bdi>), Konfirmasi Bank/Legal, Uji SA 550 PT Sinar Abadi, &amp; Rep. Letter SA 580.
+        </div>
+        <div class="cutout" style="margin-top:8px; background:var(--paper-alt);">
+          <div style="display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; margin-bottom:6px;">
+            <span>TANTANGAN <bdi dir="ltr">${state.quizIdx + 1}/${NNS.quiz.length}</bdi></span>
+            <span>SKOR: <bdi dir="ltr">${state.score}/${NNS.quiz.length}</bdi> (${stars})</span>
+          </div>
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">${qObj.q}</div>
+          ${qObj.opts.map((o, i) => {
+            let cls = "quiz-opt";
+            if (chosen !== null) {
+              if (i === qObj.ans) cls += " correct";
+              else if (i === chosen) cls += " wrong";
+            }
+            return `<button class="${cls}" data-opt="${i}" ${chosen !== null ? "disabled" : ""}>${o}</button>`;
+          }).join("")}
+          ${chosen !== null ? `<div style="font-size:12px; margin-top:6px; color:${chosen === qObj.ans ? "var(--ok)" : "var(--danger)"};">${qObj.fb}</div>` : ""}
+          <div style="display:flex; gap:6px; margin-top:8px;">
+            <button id="q-next" ${state.quizIdx >= NNS.quiz.length - 1 ? "disabled" : ""}>Soal Berikutnya →</button>
+            <button id="q-reset">Ulangi Tantangan</button>
+          </div>
+        </div>
+        <div class="page-num">Halaman <bdi dir="ltr">9</bdi></div>
+      `;
+
+      right.innerHTML = `
+        <div class="chap-tag">Simulator Neraca Pop-Up 5-PAJE (D.100 — Toggle Penyesuaian)</div>
+        <div class="popup-stage">
+          <div class="popup-cardboard">
+            <div class="cutout">
+              <div style="font-family:var(--mono); font-size:11px; font-weight:700;">JADWAL USULAN AJE (PER 31 DES 2025)</div>
+              ${NNS.pajes.map((p, idx) => `
+                <label style="display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px dashed var(--paper-edge); font-size:12px; cursor:pointer;">
+                  <span><input type="checkbox" data-paje="${idx}" ${p.active ? "checked" : ""}/> ${p.desc}</span>
+                  <strong class="mono"><bdi dir="ltr">Rp${p.debit} Jt</bdi></strong>
+                </label>
+              `).join("")}
+              <div style="margin-top:8px; font-family:var(--mono); font-size:12px; display:flex; justify-content:space-between;">
+                <span>Total Seimbang (Dr = Cr):</span>
+                <strong style="color:var(--ok)"><bdi dir="ltr">Rp${totD} Jt = Rp${totD} Jt</bdi></strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="lab-controls">
+          <div class="readout-grid">
+            <div class="stat"><div class="k">EBT Pasca-AJE Dipilih</div><div class="v"><bdi dir="ltr">Rp${adjEbt.toFixed(0)} Jt (${((dNet / NNS.ebtUnaudited) * 100).toFixed(2)}%)</bdi></div></div>
+            <div class="stat"><div class="k">Dampak Neto ke Penjualan</div><div class="v" style="color:var(--danger)"><bdi dir="ltr">${dNet >= 0 ? "+" : ""}Rp${dNet} Jt (${(Math.abs(dNet) / 47.15).toFixed(2)}× PM)</bdi></div></div>
+          </div>
+        </div>
+        <div class="page-num">Halaman <bdi dir="ltr">10</bdi></div>
+      `;
+
+      left.querySelectorAll("[data-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = +btn.dataset.opt;
+          if (state.answered[state.quizIdx] !== null) return;
+          state.answered[state.quizIdx] = i;
+          if (i === qObj.ans) state.score += 1;
+          render();
+        });
+      });
+      document.getElementById("q-next").addEventListener("click", () => {
+        if (state.quizIdx < NNS.quiz.length - 1) { state.quizIdx++; render(); }
+      });
+      document.getElementById("q-reset").addEventListener("click", () => {
+        state.quizIdx = 0; state.score = 0; state.answered = [null, null, null]; render();
+      });
+      right.querySelectorAll("[data-paje]").forEach(chk => {
+        chk.addEventListener("change", e => {
+          NNS.pajes[+e.target.dataset.paje].active = e.target.checked;
+          render();
+        });
+      });
+    }
+
+    // Bind flaps & corner turn buttons
+    left.querySelectorAll(".flap-head").forEach(fh => {
+      fh.addEventListener("click", () => {
+        const id = fh.parentElement.dataset.flap;
+        state.flapsOpen[id] = !state.flapsOpen[id];
+        render();
+      });
+    });
+    const nextCorner = left.querySelector("[data-nav='next']");
+    if (nextCorner) nextCorner.addEventListener("click", () => goChapter(state.chapter + 1));
+
+    document.getElementById("btn-prev").disabled = state.chapter === 0;
+    document.getElementById("btn-next").disabled = state.chapter === chapters.length - 1;
+  }
+
+  function goChapter(idx) {
+    if (idx < 0 || idx >= chapters.length || idx === state.chapter) return;
+    const book = document.getElementById("book");
+    const cls = idx > state.chapter ? "flipping-next" : "flipping-prev";
+    playPaperFlip();
+    book.classList.add(cls);
+    setTimeout(() => {
+      state.chapter = idx;
+      render();
+      book.classList.remove(cls);
+    }, 180);
+  }
+
+  document.getElementById("btn-prev").addEventListener("click", () => goChapter(state.chapter - 1));
+  document.getElementById("btn-next").addEventListener("click", () => goChapter(state.chapter + 1));
+
+  document.getElementById("btn-teacher").addEventListener("click", (e) => {
+    state.teacherMode = !state.teacherMode;
+    document.getElementById("book").classList.toggle("teacher-mode", state.teacherMode);
+    e.target.classList.toggle("active", state.teacherMode);
+    e.target.textContent = state.teacherMode ? "Mode Pengajar: ON" : "Mode Pengajar: OFF";
+  });
+
+  document.getElementById("btn-audio").addEventListener("click", (e) => {
+    state.audioOn = !state.audioOn;
+    e.target.textContent = state.audioOn ? "Suara Kertas: ON" : "Suara Kertas: OFF";
+  });
+
+  document.getElementById("btn-theme").addEventListener("click", (e) => {
+    state.dark = !state.dark;
+    document.body.classList.toggle("dark", state.dark);
+    e.target.textContent = state.dark ? "Mode Gelap: ON" : "Mode Gelap: OFF";
+  });
+
+  // Keyboard & Touch Swipe Navigation
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") goChapter(state.chapter + 1);
+    if (e.key === "ArrowLeft") goChapter(state.chapter - 1);
+  });
+  let touchX = null;
+  document.getElementById("book").addEventListener("touchstart", e => { touchX = e.changedTouches.screenX; }, { passive: true });
+  document.getElementById("book").addEventListener("touchend", e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches.screenX - touchX;
+    if (dx < -55) goChapter(state.chapter + 1);
+    if (dx > 55) goChapter(state.chapter - 1);
+    touchX = null;
+  }, { passive: true });
+
+  render();
+})();
+</script>
+</body>
+</html>
