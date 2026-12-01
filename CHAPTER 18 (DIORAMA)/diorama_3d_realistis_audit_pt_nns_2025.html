@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diorama 3D Realistis Audit KAP — PT Niaga Nusantara Sentosa (FY 2025)</title>
+  <!-- Three.js & OrbitControls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <!-- Tailwind CSS untuk UI Presisi & Responsif -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 40%, #1e293b 0%, #090d16 100%);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      color: #f8fafc;
+    }
+
+    #webgl-container {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Glassmorphism Panels */
+    .glass-panel {
+      background: rgba(12, 18, 32, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .font-serif-title {
+      font-family: 'Cinzel', serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 9999px;
+    }
+
+    /* Marker Tooltip Hover */
+    #hover-tooltip {
+      position: absolute;
+      z-index: 30;
+      pointer-events: none;
+      transform: translate(-50%, -120%);
+      transition: opacity 0.15s ease;
+    }
+
+    /* Pulse ring for 3D hotspots */
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(56, 189, 248, 0.8); box-shadow: 0 0 15px rgba(56, 189, 248, 0.4); }
+      50% { border-color: rgba(56, 189, 248, 0.2); box-shadow: 0 0 5px rgba(56, 189, 248, 0.1); }
+    }
+    .active-zone-btn {
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      color: #04121e;
+      font-weight: 700;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Canvas 3D Utama -->
+  <div id="webgl-container"></div>
+
+  <!-- Tooltip Interaktif Saat Hover Objek 3D -->
+  <div id="hover-tooltip" class="hidden glass-panel px-3 py-2 rounded-lg text-xs border border-sky-400/50">
+    <div id="tooltip-tag" class="font-mono-code text-[10px] text-sky-400 font-bold uppercase">KKP REF</div>
+    <div id="tooltip-title" class="font-semibold text-white mt-0.5">Judul Objek</div>
+    <div class="text-[10px] text-slate-400 mt-0.5">Klik untuk detail KKP</div>
+  </div>
+
+  <!-- Header Branding -->
+  <header class="glass-panel fixed top-4 left-4 sm:top-5 sm:left-6 z-10 rounded-2xl p-4 sm:px-6 sm:py-4 max-w-md pointer-events-auto">
+    <div class="flex items-center gap-2.5">
+      <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></div>
+      <h1 class="font-serif-title text-sm sm:text-base font-bold tracking-wider text-white">
+        DIORAMA AUDIT KAP — PT NNS
+      </h1>
+      <span class="font-mono-code text-[10px] bg-red-500/90 text-white px-2 py-0.5 rounded font-bold">
+        FY 2025
+      </span>
+    </div>
+    <p class="text-xs text-slate-300 mt-1">
+      Simulasi Spasial KKP (A.100–D.100) & Memo Temuan Siklus Penjualan
+    </p>
+    <div class="flex flex-wrap gap-2 mt-2.5 pt-2.5 border-t border-white/10 text-[11px] font-mono-code">
+      <span class="text-sky-300">PM: Rp47,15jt</span>
+      <span class="text-slate-500">|</span>
+      <span class="text-amber-300">TE: Rp23,58jt</span>
+      <span class="text-slate-500">|</span>
+      <span class="text-red-400 font-bold">Opini: PENDING</span>
+    </div>
+  </header>
+
+  <!-- Tombol Kontrol Pencahayaan & Mode -->
+  <div class="fixed top-4 left-4 sm:top-auto sm:bottom-20 sm:left-6 z-10 flex gap-2 pointer-events-auto mt-36 sm:mt-0">
+    <button id="btn-toggle-panel" onclick="toggleAuditPanel()" class="glass-panel px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:border-sky-400/50 transition flex items-center gap-1.5">
+      <span id="panel-toggle-icon">📋</span> <span id="panel-toggle-text">Sembunyikan KKP</span>
+    </button>
+    <button onclick="toggleLights()" class="glass-panel px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:text-white hover:border-amber-400/50 transition flex items-center gap-1.5">
+      <span id="light-icon">☀️</span> <span id="light-text">Mode Studio</span>
+    </button>
+  </div>
+
+  <!-- Panel Samping Kertas Kerja Pemeriksaan (KKP) -->
+  <aside id="audit-panel" class="glass-panel fixed top-4 right-4 sm:top-5 sm:right-6 z-20 w-[calc(100vw-2rem)] sm:w-[430px] max-h-[calc(100vh-110px)] sm:max-h-[calc(100vh-44px)] rounded-2xl flex flex-col overflow-hidden transition-all duration-300 pointer-events-auto">
+    <!-- Panel Header -->
+    <div class="p-4 sm:p-5 border-b border-white/10 bg-slate-950/40 flex justify-between items-start">
+      <div>
+        <span id="p-badge" class="font-mono-code text-[11px] px-2.5 py-0.5 rounded font-bold inline-block mb-1.5 bg-sky-500/20 text-sky-300 border border-sky-400/40">
+          KKP A.100–D.100 • OVERVIEW
+        </span>
+        <h2 id="p-title" class="text-base sm:text-lg font-bold text-white leading-snug">
+          Arsitektur Audit PT Niaga Nusantara Sentosa
+        </h2>
+      </div>
+      <button onclick="toggleAuditPanel()" class="sm:hidden text-slate-400 hover:text-white p-1 text-lg">✕</button>
+    </div>
+
+    <!-- Tab Sub-Navigasi di dalam Panel -->
+    <div class="flex border-b border-white/10 bg-slate-900/50 text-xs font-semibold">
+      <button onclick="switchTab('detail')" id="tab-detail" class="flex-1 py-2.5 text-sky-400 border-b-2 border-sky-400 transition">
+        Rincian KKP & Temuan
+      </button>
+      <button onclick="switchTab('aje')" id="tab-aje" class="flex-1 py-2.5 text-slate-400 hover:text-slate-200 transition">
+        Proposed AJE (Rp510jt)
+      </button>
+    </div>
+
+    <!-- Panel Body -->
+    <div id="p-content" class="p-4 sm:p-5 overflow-y-auto text-xs sm:text-[13px] leading-relaxed text-slate-300 space-y-4">
+      <!-- Konten diisi dinamis oleh JS -->
+    </div>
+  </aside>
+
+  <!-- Navigasi Zona Bawah (Camera Quick-Switch) -->
+  <nav class="glass-panel fixed bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1 sm:gap-2 p-1.5 rounded-full max-w-[95vw] overflow-x-auto pointer-events-auto">
+    <button class="zone-btn active-zone-btn px-3.5 py-2 rounded-full text-xs whitespace-nowrap transition" onclick="focusZone(0)">
+      🏛️ Overview
+    </button>
+    <button class="zone-btn text-slate-300 hover:text-white hover:bg-white/10 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition" onclick="focusZone(1)">
+      1. Perencanaan (A.100)
+    </button>
+    <button class="zone-btn text-slate-300 hover:text-white hover:bg-white/10 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition" onclick="focusZone(2)">
+      2. Pengendalian (B.200)
+    </button>
+    <button class="zone-btn text-slate-300 hover:text-white hover:bg-white/10 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition" onclick="focusZone(3)">
+      3. Substantif & Lapping (C.100)
+    </button>
+    <button class="zone-btn text-slate-300 hover:text-white hover:bg-white/10 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition" onclick="focusZone(4)">
+      4. Proposed AJE & Opini (D.100)
+    </button>
+  </nav>
+
+  <!-- Petunjuk Kontrol Mouse/Sentuh -->
+  <div class="hidden lg:block glass-panel fixed bottom-4 left-6 z-10 px-3.5 py-2 rounded-xl text-[11px] text-slate-400 pointer-events-none">
+    🖱️ <strong class="text-slate-200">Putar:</strong> Klik Kiri | 🔍 <strong class="text-slate-200">Zoom:</strong> Scroll | ✋ <strong class="text-slate-200">Geser:</strong> Klik Kanan | 🎯 <strong class="text-slate-200">Klik Objek 3D</strong> untuk inspeksi
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA GROUNDED KKP & MEMO TEMUAN AUDIT PT NNS (FY 2025)
+    // =========================================================================
+    let currentZone = 0;
+    let currentTab = 'detail';
+
+    const auditData = {
+      0: {
+        badge: "KKP A.100–D.100 • IKHTISAR EKSEKUTIF",
+        badgeClass: "bg-sky-500/20 text-sky-300 border-sky-400/40",
+        title: "Diorama Audit Siklus Penjualan & Penagihan",
+        content: `
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border-l-4 border-sky-400">
+            <h3 class="text-sky-400 font-bold uppercase tracking-wider text-[11px] mb-1.5">Ringkasan Penugasan KAP</h3>
+            <p>Pemeriksaan berbasis risiko (SPAP & ISA / Bab 14 Arens Ed. 18) atas <strong>PT Niaga Nusantara Sentosa (PT NNS)</strong> per 31 Desember 2025. Ditemukan 5/5 pengendalian kunci gagal, salah saji material penjualan neto <strong>Rp210.000.000 (4,45x PM)</strong>, dan penggelapan kas <strong>Rp50.000.000</strong>.</p>
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border border-white/5 space-y-2">
+            <h3 class="text-slate-200 font-bold uppercase tracking-wider text-[11px]">KPI & Integrity Checks Lintas KKP</h3>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Overstatement AR & Jual Bruto:</span><span class="text-red-400 font-bold">Rp260.000.000 (5,51x PM)</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Overstatement Penjualan Neto:</span><span class="text-red-400 font-bold">Rp210.000.000 (4,45x PM)</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Fraud Lapping & CM-1209:</span><span class="text-amber-400 font-bold">Rp50.000.000 (1,06x PM)</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Reconciliation Integrity:</span><span class="text-emerald-400 font-bold">ALL PASS (4/4 • Selisih Rp0)</span></div>
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border-l-4 border-emerald-400">
+            <h3 class="text-emerald-400 font-bold uppercase tracking-wider text-[11px] mb-1">Panduan Eksplorasi 4 Zona</h3>
+            <p class="text-xs text-slate-300">Klik tombol zona di bawah atau <strong>klik langsung papan/meja 3D</strong> dalam diorama untuk melihat aktivitas tim auditor dan staf PT NNS di setiap fase pemeriksaan.</p>
+          </div>
+        `
+      },
+      1: {
+        badge: "KKP A.100 • PHASE 1: PERENCANAAN",
+        badgeClass: "bg-sky-500/20 text-sky-300 border-sky-400/40",
+        title: "Materialitas (SA 320) & Analitis Awal (SA 315)",
+        content: `
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border-l-4 border-sky-400 space-y-1.5">
+            <h3 class="text-sky-400 font-bold uppercase tracking-wider text-[11px] mb-2">Matriks Materialitas Terpilih (5% EBT)</h3>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Total Aset Unaudited:</span><span class="text-white">Rp5.719.250.000</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">EBT Unaudited (Basis):</span><span class="text-white">Rp943.000.000</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Planning Materiality (PM 5%):</span><span class="text-sky-300 font-bold">Rp47.150.000</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Tolerable Error (TE 50% PM):</span><span class="text-amber-300 font-bold">Rp23.575.000</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Trivial Threshold (SUM 5% TE):</span><span class="text-emerald-300 font-bold">Rp1.178.750</span></div>
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border-l-4 border-amber-400 space-y-1.5">
+            <h3 class="text-amber-400 font-bold uppercase tracking-wider text-[11px] mb-1">Prosedur Analitis Awal (Unaudited vs Pasca-Temuan)</h3>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Penjualan Neto:</span><span class="text-red-400">-Rp210.000.000 (-1,68%)</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Marjin Laba Bruto:</span><span class="text-red-400">27,13% → 25,88% (-124 bps)</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Laba Sebelum Pajak (EBT):</span><span class="text-red-400">-22,27% (Rp943jt → Rp733jt)</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Piutang Usaha Bruto:</span><span class="text-red-400">-25,24% (Rp1.030jt → Rp770jt)</span></div>
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border border-white/5">
+            <h3 class="text-slate-200 font-bold uppercase tracking-wider text-[11px] mb-1">Visualisasi Diorama Zona 1</h3>
+            <p class="text-xs">Senior Auditor memaparkan ambang PM/TE/SUM di papan kaca bercahaya biru, sementara Asisten Auditor memverifikasi WTB & GL (1110–4120) yang diserahkan Manajer Akuntansi PT NNS.</p>
+          </div>
+        `
+      },
+      2: {
+        badge: "KKP B.200 • PHASE 2: TEST OF CONTROLS",
+        badgeClass: "bg-red-500/20 text-red-300 border-red-400/40",
+        title: "Evaluasi Pengendalian Internal (Control Risk Tinggi)",
+        content: `
+          <div class="bg-red-950/40 p-3.5 rounded-xl border-l-4 border-red-500 space-y-1">
+            <div class="flex justify-between font-mono-code text-xs">
+              <span class="text-red-300 font-bold">ASSESSED CONTROL RISK:</span>
+              <span class="bg-red-600 text-white px-2 py-0.5 rounded font-bold">TINGGI (5/5 GAGAL)</span>
+            </div>
+            <p class="text-xs text-red-200 mt-1">Strategi SA 330: Menolak ketergantungan pada pengendalian internal dan mengalihkan fokus penuh pada pengujian substantif rinci dengan perluasan sampel.</p>
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border border-white/5 space-y-2.5">
+            <h3 class="text-red-400 font-bold uppercase tracking-wider text-[11px]">5 Defisiensi & Kelemahan Material (TOC)</h3>
+            <div class="text-xs"><strong class="text-white">TOC-01 (Otorisasi Kredit):</strong> SO-2025-1204 (PT Sinar Abadi Rp240jt) diproses & ditagih tanpa ttd Manajer Kredit.</div>
+            <div class="text-xs"><strong class="text-white">TOC-02 (Urutan Dokumen):</strong> BOL-5503 (Rp100jt) terlewat tidak ditagih; INV-8802 dijurnal 2x (SJ-1202 & SJ-1203).</div>
+            <div class="text-xs"><strong class="text-white">TOC-03 (Otorisasi Harga):</strong> Harga PRD-B pada INV-8802 diubah sepihak ke Rp2,2jt/unit (resmi Rp2jt).</div>
+            <div class="text-xs"><strong class="text-white">TOC-04 (Rekonsiliasi Kas):</strong> Prelisting kas hanya diarsip resepsionis; selisih Rp50jt 24 Des lolos.</div>
+            <div class="text-xs"><strong class="text-white">TOC-05 (Segregation of Duties):</strong> Sdr. Riko merangkap terima kas, catat CRJ/AR, & terbitkan CM-1209 fiktif.</div>
+          </div>
+        `
+      },
+      3: {
+        badge: "KKP C.100–C.200 • PHASE 3: SUBSTANTIF & FRAUD",
+        badgeClass: "bg-amber-500/20 text-amber-300 border-amber-400/40",
+        title: "Vouching, Konfirmasi SA 505 & Forensik Lapping",
+        content: `
+          <div class="bg-amber-950/30 p-3.5 rounded-xl border-l-4 border-amber-500 space-y-1.5">
+            <h3 class="text-amber-400 font-bold uppercase tracking-wider text-[11px]">Rekonstruksi Lapping Kas & CM-1209 (ISA 240)</h3>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Prelisting Resepsionis:</span><span class="text-white font-bold">Rp255.000.000</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">CRJ & Setoran Bank Mandiri:</span><span class="text-amber-300">Rp205.000.000</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Kas Digelapkan Sdr. Riko:</span><span class="text-red-400 font-bold">Rp50.000.000</span></div>
+            <p class="text-[11px] text-slate-300 mt-1">Pelunasan PT Logam Jaya 24 Des (Rp50jt) dicuri, ditutup cek UD Teknik Pratama (27 Des), ditutup setoran PT Baja Perkasa (29 Des Rp80jt), lalu ditutup Memo Kredit fiktif CM-1209 (31 Des Rp50jt).</p>
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border border-white/5 space-y-1.5">
+            <h3 class="text-sky-400 font-bold uppercase tracking-wider text-[11px]">Temuan Pengujian Substantif & Konfirmasi (SA 505)</h3>
+            <div class="text-xs"><span class="text-amber-300 font-mono-code">[F-01]</span> INV-8802 Salah Harga: <strong>+Rp10jt</strong> (> SUM, masuk PAJE-01).</div>
+            <div class="text-xs"><span class="text-red-400 font-mono-code">[F-02]</span> SJ-1203 Duplikat INV-8802: <strong>+Rp110jt</strong> (> TE, PAJE-02).</div>
+            <div class="text-xs"><span class="text-red-400 font-mono-code">[F-03]</span> INV-8803 Belum Kirim (PT Sinar Abadi): <strong>+Rp240jt</strong> (PAJE-03 & cek afiliasi SA 550).</div>
+            <div class="text-xs"><span class="text-emerald-400 font-mono-code">[F-04]</span> BOL-5503 Belum Ditagih (PT Logam Jaya): <strong>-Rp100jt</strong> (PAJE-04).</div>
+            <div class="text-xs text-slate-400 pt-1 border-t border-white/10"><strong>Konfirmasi Pending (Rp315jt):</strong> PT Karya Mandiri (Rp255jt) & UD Teknik Pratama (Rp60jt) wajib uji <em>Subsequent Cash Collection</em> Jan–Feb 2026.</div>
+          </div>
+        `
+      },
+      4: {
+        badge: "KKP D.100 • PHASE 4: PROPOSED AJE & OPINI",
+        badgeClass: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40",
+        title: "Usulan Koreksi (AJE) & Quality Gate Opini SA 700",
+        content: `
+          <div class="bg-red-950/40 p-3.5 rounded-xl border-l-4 border-red-500 space-y-1.5">
+            <div class="flex justify-between items-center">
+              <h3 class="text-red-400 font-bold uppercase tracking-wider text-[11px]">Status Quality Gate SA 700</h3>
+              <span class="font-mono-code text-[10px] bg-red-600 text-white px-2 py-0.5 rounded font-bold">OPINI DITUNDA</span>
+            </div>
+            <p class="text-xs text-slate-200">Draf opini final <strong>dilarang dirumuskan</strong> sebelum 5 syarat terpenuhi: (1) Perluasan uji Prelisting & CM Jan–Nov 2025; (2) Prosedur alternatif piutang Rp315jt; (3) Konfirmasi Bank Mandiri & Legal Counsel; (4) Uji pihak berelasi PT Sinar Abadi (SA 550); (5) WTB penuh, PY KKP & Rep. Letter (SA 580).</p>
+          </div>
+          <div class="bg-slate-900/70 p-3.5 rounded-xl border-l-4 border-emerald-400 space-y-1">
+            <h3 class="text-emerald-400 font-bold uppercase tracking-wider text-[11px]">Dampak Neto Proposed AJE (Seimbang Rp510jt)</h3>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Penjualan Bruto (4110):</span><span class="text-red-400">-Rp260.000.000</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Retur Penjualan (4120):</span><span class="text-emerald-400">-Rp50.000.000 (Pembalikan)</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Piutang Usaha (1120):</span><span class="text-red-400">-Rp260.000.000</span></div>
+            <div class="flex justify-between font-mono-code text-xs"><span class="text-slate-400">Piutang Karyawan Riko (1125):</span><span class="text-amber-300">+Rp50.000.000</span></div>
+            <p class="text-[11px] text-slate-400 mt-1.5">Jika manajemen menolak AJE (neto Rp210jt = 4,45x PM), auditor wajib menerbitkan <strong>Opini Termodifikasi (SA 705)</strong>.</p>
+          </div>
+        `
+      }
+    };
+
+    const proposedAjeHtml = `
+      <div class="bg-slate-900/80 p-3 rounded-xl border border-emerald-500/30">
+        <div class="flex justify-between items-center font-mono-code text-xs">
+          <span class="text-emerald-400 font-bold">TOTAL DEBET = KREDIT</span>
+          <span class="text-white font-bold bg-emerald-600/30 px-2 py-0.5 rounded">Rp510.000.000</span>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-1">Status: Usulan resmi KAP untuk dibukukan manajemen PT NNS (menjaga independensi auditor).</p>
+      </div>
+      <div class="space-y-2.5 font-mono-code text-[11px]">
+        <div class="bg-slate-900/70 p-3 rounded-xl border-l-2 border-sky-400">
+          <div class="text-sky-400 font-bold">PAJE-01 • Koreksi Harga INV-8802 (PSAK 115)</div>
+          <div class="text-slate-200 mt-1">Dr. 4110 Penjualan Bruto ........ Rp10.000.000</div>
+          <div class="text-slate-400 pl-4">Cr. 1120 Piutang Usaha (CV Maju) .. Rp10.000.000</div>
+        </div>
+        <div class="bg-slate-900/70 p-3 rounded-xl border-l-2 border-red-400">
+          <div class="text-red-400 font-bold">PAJE-02 • Pembalikan Duplikat SJ-1203</div>
+          <div class="text-slate-200 mt-1">Dr. 4110 Penjualan Bruto ........ Rp110.000.000</div>
+          <div class="text-slate-400 pl-4">Cr. 1120 Piutang Usaha (CV Maju) .. Rp110.000.000</div>
+        </div>
+        <div class="bg-slate-900/70 p-3 rounded-xl border-l-2 border-red-500">
+          <div class="text-red-400 font-bold">PAJE-03 • Pembalikan INV-8803 Belum Kirim</div>
+          <div class="text-slate-200 mt-1">Dr. 4110 Penjualan Bruto ........ Rp240.000.000</div>
+          <div class="text-slate-400 pl-4">Cr. 1120 Piutang (PT Sinar Abadi) . Rp240.000.000</div>
+        </div>
+        <div class="bg-slate-900/70 p-3 rounded-xl border-l-2 border-emerald-400">
+          <div class="text-emerald-400 font-bold">PAJE-04 • Akrual Pengiriman BOL-5503</div>
+          <div class="text-slate-200 mt-1">Dr. 1120 Piutang (PT Logam Jaya) .. Rp100.000.000</div>
+          <div class="text-slate-400 pl-4">Cr. 4110 Penjualan Bruto .......... Rp100.000.000</div>
+        </div>
+        <div class="bg-slate-900/70 p-3 rounded-xl border-l-2 border-amber-400">
+          <div class="text-amber-400 font-bold">PAJE-05 • Klaim Lapping & CM-1209 Fiktif</div>
+          <div class="text-slate-200 mt-1">Dr. 1125 Piutang Karyawan (Riko) .. Rp50.000.000</div>
+          <div class="text-slate-400 pl-4">Cr. 4120 Retur Penjualan .......... Rp50.000.000</div>
+        </div>
+      </div>
+    `;
+
+    function renderPanel() {
+      const data = auditData[currentZone];
+      const badge = document.getElementById('p-badge');
+      badge.textContent = data.badge;
+      badge.className = `font-mono-code text-[11px] px-2.5 py-0.5 rounded font-bold inline-block mb-1.5 border ${data.badgeClass}`;
+      document.getElementById('p-title').textContent = data.title;
+
+      const contentEl = document.getElementById('p-content');
+      if (currentTab === 'detail') {
+        contentEl.innerHTML = data.content;
+      } else {
+        contentEl.innerHTML = proposedAjeHtml;
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const tDetail = document.getElementById('tab-detail');
+      const tAje = document.getElementById('tab-aje');
+      if (tab === 'detail') {
+        tDetail.className = 'flex-1 py-2.5 text-sky-400 border-b-2 border-sky-400 transition';
+        tAje.className = 'flex-1 py-2.5 text-slate-400 hover:text-slate-200 transition';
+      } else {
+        tAje.className = 'flex-1 py-2.5 text-emerald-400 border-b-2 border-emerald-400 transition';
+        tDetail.className = 'flex-1 py-2.5 text-slate-400 hover:text-slate-200 transition';
+      }
+      renderPanel();
+    }
+
+    let isPanelOpen = true;
+    function toggleAuditPanel() {
+      isPanelOpen = !isPanelOpen;
+      const panel = document.getElementById('audit-panel');
+      const icon = document.getElementById('panel-toggle-icon');
+      const txt = document.getElementById('panel-toggle-text');
+      if (isPanelOpen) {
+        panel.style.transform = 'translateX(0)';
+        panel.style.opacity = '1';
+        panel.style.pointerEvents = 'auto';
+        icon.textContent = '📋';
+        txt.textContent = 'Sembunyikan KKP';
+      } else {
+        panel.style.transform = 'translateX(120%)';
+        panel.style.opacity = '0';
+        panel.style.pointerEvents = 'none';
+        icon.textContent = '📂';
+        txt.textContent = 'Tampilkan KKP';
+      }
+    }
+
+    // =========================================================================
+    // 2. GENERATOR TEKSTUR PROSEDURAL REALISTIS (CANVAS 2D -> THREE TEXTURE)
+    // =========================================================================
+    function createWoodTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#3b2314';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 400; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(28, 15, 7, 0.25)' : 'rgba(82, 49, 28, 0.2)';
+        ctx.fillRect(0, Math.random() * 512, 512, 1 + Math.random() * 4);
+      }
+      // Subtle grain waves
+      ctx.strokeStyle = 'rgba(20, 10, 4, 0.35)';
+      ctx.lineWidth = 1.5;
+      for (let y = 0; y < 512; y += 8) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(170, y + Math.sin(y * 0.05) * 6, 340, y - Math.cos(y * 0.05) * 6, 512, y);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createTileFloorTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(0, 0, 512, 512);
+      // Tile grid
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      const step = 64;
+      for (let i = 0; i <= 512; i += step) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
+      }
+      // Subtle marble/speckle noise
+      for (let i = 0; i < 1200; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.4)' : 'rgba(148,163,184,0.18)';
+        ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 4);
+      return tex;
+    }
+
+    function createSignTexture(bg, borderColor, title, lines, accentColor = '#38bdf8') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 1024, 512);
+
+      // Border frame
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(16, 16, 992, 480);
+
+      // Header bar
+      ctx.fillStyle = borderColor;
+      ctx.fillRect(16, 16, 992, 86);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 38px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(title, 48, 72);
+
+      // Body lines
+      let y = 165;
+      lines.forEach((line, idx) => {
+        ctx.fillStyle = idx === 0 ? accentColor : '#f8fafc';
+        ctx.font = idx === 0 ? 'bold 42px JetBrains Mono, monospace' : 'bold 34px JetBrains Mono, monospace';
+        ctx.fillText(line, 48, y);
+        y += 72;
+      });
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createDocumentTexture(docCode, subtitle, amountText, stampText, stampColor) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 680;
+      const ctx = canvas.getContext('2d');
+
+      // Paper background
+      ctx.fillStyle = '#fcfbf7';
+      ctx.fillRect(0, 0, 512, 680);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(10, 10, 492, 660);
+
+      // Header
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 34px JetBrains Mono, monospace';
+      ctx.fillText(docCode, 34, 68);
+
+      ctx.fillStyle = '#475569';
+      ctx.font = 'bold 22px Inter, sans-serif';
+      ctx.fillText(subtitle, 34, 106);
+
+      // Divider
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(34, 128, 444, 4);
+
+      // Simulated ledger lines
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#e2e8f0' : '#f1f5f9';
+        ctx.fillRect(34, 155 + i * 44, 444, 28);
+        ctx.fillStyle = '#64748b';
+        ctx.fillRect(46, 165 + i * 44, 210 + (i % 3) * 40, 8);
+      }
+
+      // Amount box
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 32px JetBrains Mono, monospace';
+      ctx.fillText(amountText, 34, 475);
+
+      // Audit Stamp
+      if (stampText) {
+        ctx.save();
+        ctx.translate(260, 565);
+        ctx.rotate(-0.14);
+        ctx.strokeStyle = stampColor;
+        ctx.lineWidth = 8;
+        ctx.strokeRect(-185, -38, 370, 76);
+        ctx.fillStyle = stampColor;
+        ctx.font = 'bold 32px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(stampText, 0, 12);
+        ctx.restore();
+      }
+
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    // =========================================================================
+    // 3. SETUP SCENE, KAMERA, PENCAHAYAAN & SHADOW REALISTIS
+    // =========================================================================
+    const container = document.getElementById('webgl-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0c1322);
+    scene.fog = new THREE.FogExp2(0x0c1322, 0.0085);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 500);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.08;
+    controls.minDistance = 12;
+    controls.maxDistance = 85;
+
+    // Pencahayaan Studiohangat & Aksentuasi Zona
+    const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 0.75);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+    sunLight.position.set(28, 48, 32);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 120;
+    const dShadow = 32;
+    sunLight.shadow.camera.left = -dShadow;
+    sunLight.shadow.camera.right = dShadow;
+    sunLight.shadow.camera.top = dShadow;
+    sunLight.shadow.camera.bottom = -dShadow;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Lampu sorot tiap kuadran untuk atmosfer realistis
+    const z1Light = new THREE.PointLight(0x38bdf8, 0.85, 28); z1Light.position.set(-10, 7, -10); scene.add(z1Light);
+    const z2Light = new THREE.PointLight(0xf87171, 0.85, 28); z2Light.position.set(10, 7, -10); scene.add(z2Light);
+    const z3Light = new THREE.PointLight(0xfbbf24, 0.85, 28); z3Light.position.set(10, 7, 10); scene.add(z3Light);
+    const z4Light = new THREE.PointLight(0x34d399, 0.85, 28); z4Light.position.set(-10, 7, 10); scene.add(z4Light);
+
+    let studioMode = true;
+    function toggleLights() {
+      studioMode = !studioMode;
+      const icon = document.getElementById('light-icon');
+      const txt = document.getElementById('light-text');
+      if (studioMode) {
+        scene.background.setHex(0x0c1322);
+        scene.fog.color.setHex(0x0c1322);
+        sunLight.intensity = 1.35;
+        hemiLight.intensity = 0.75;
+        icon.textContent = '☀️';
+        txt.textContent = 'Mode Studio';
+      } else {
+        scene.background.setHex(0x04070d);
+        scene.fog.color.setHex(0x04070d);
+        sunLight.intensity = 0.35;
+        hemiLight.intensity = 0.25;
+        icon.textContent = '🌙';
+        txt.textContent = 'Mode Malam';
+      }
+    }
+
+    // =========================================================================
+    // 4. ARSITEKTUR DIORAMA: ALAS KAYU WALNUT, LANTAI KERAMIK & PARTISI
+    // =========================================================================
+    const interactiveObjects = []; // Untuk raycasting hover & klik
+
+    function registerInteractive(mesh, zoneId, tag, title) {
+      mesh.userData = { zoneId, tag, title };
+      interactiveObjects.push(mesh);
+    }
+
+    // Alas Kayu Bevel Mewah (Walnut Plinth)
+    const woodTex = createWoodTexture();
+    const plinthBase = new THREE.Mesh(
+      new THREE.BoxGeometry(45.6, 1.8, 45.6),
+      new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.42, metalness: 0.08 })
+    );
+    plinthBase.position.y = -0.9;
+    plinthBase.receiveShadow = true;
+    scene.add(plinthBase);
+
+    // Lis Kuningan (Brass Trim) di Sekeliling Alas Kayu
+    const brassTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(44.4, 0.25, 44.4),
+      new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.8 })
+    );
+    brassTrim.position.y = 0.05;
+    scene.add(brassTrim);
+
+    // Lantai Keramik Terang Realistis
+    const tileTex = createTileFloorTexture();
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(43.6, 0.25, 43.6),
+      new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.55, metalness: 0.05 })
+    );
+    floor.position.y = 0.18;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Dinding Luar Cutaway (2 Sisi Belakang L-Shape agar terlihat seperti maket arsitektur)
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 });
+    const trimDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
+
+    const backWallLeft = new THREE.Mesh(new THREE.BoxGeometry(43.6, 5.4, 0.5), wallMat);
+    backWallLeft.position.set(0, 2.9, -21.55);
+    backWallLeft.receiveShadow = true;
+    backWallLeft.castShadow = true;
+    scene.add(backWallLeft);
+
+    const backWallRight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 5.4, 43.6), wallMat);
+    backWallRight.position.set(-21.55, 2.9, 0);
+    backWallRight.receiveShadow = true;
+    backWallRight.castShadow = true;
+    scene.add(backWallRight);
+
+    // Top Coping Dinding Luar
+    const copingBack = new THREE.Mesh(new THREE.BoxGeometry(43.8, 0.18, 0.65), trimDarkMat);
+    copingBack.position.set(0, 5.65, -21.55);
+    scene.add(copingBack);
+
+    const copingLeft = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 43.8), trimDarkMat);
+    copingLeft.position.set(-21.55, 5.65, 0);
+    scene.add(copingLeft);
+
+    // Partisi Kaca Tempered + Kusen Aluminium Hitam antar 4 Kuadran
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.28,
+      roughness: 0.08,
+      metalness: 0.1,
+      reflectivity: 0.9
+    });
+
+    function buildGlassPartition(x, z, w, d, h = 4.2) {
+      const grp = new THREE.Group();
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glassMat);
+      glass.position.y = h / 2 + 0.3;
+      grp.add(glass);
+
+      // Bingkai atas & bawah
+      const frameBottom = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.16, d + 0.08), trimDarkMat);
+      frameBottom.position.y = 0.35;
+      grp.add(frameBottom);
+
+      const frameTop = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.14, d + 0.08), trimDarkMat);
+      frameTop.position.y = h + 0.3;
+      grp.add(frameTop);
+
+      grp.position.set(x, 0, z);
+      scene.add(grp);
+    }
+
+    buildGlassPartition(0, -11.5, 0.14, 19.5); // Pemisah Z1 & Z2
+    buildGlassPartition(11.5, 0, 19.5, 0.14);  // Pemisah Z2 & Z3
+    buildGlassPartition(0, 11.5, 0.14, 19.5);  // Pemisah Z3 & Z4
+    buildGlassPartition(-11.5, 0, 19.5, 0.14); // Pemisah Z4 & Z1
+
+    // Pilar Tengah Penghubung 4 Zona (Hub Audit)
+    const centerPillar = new THREE.Mesh(new THREE.BoxGeometry(0.7, 4.5, 0.7), trimDarkMat);
+    centerPillar.position.set(0, 2.5, 0);
+    centerPillar.castShadow = true;
+    scene.add(centerPillar);
+
+    // Pipa Cahaya Alur Audit (Glowing Data Conduit)
+    const conduitPoints = [
+      new THREE.Vector3(-11, 0.34, -11),
+      new THREE.Vector3(11, 0.34, -11),
+      new THREE.Vector3(11, 0.34, 11),
+      new THREE.Vector3(-11, 0.34, 11),
+      new THREE.Vector3(-11, 0.34, -11)
+    ];
+    const conduitCurve = new THREE.CatmullRomCurve3(conduitPoints, true, 'catmullrom', 0.15);
+    const conduitMesh = new THREE.Mesh(
+      new THREE.TubeGeometry(conduitCurve, 100, 0.09, 8, true),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+    );
+    scene.add(conduitMesh);
+
+    // Partikel Cahaya Bergerak di Jalur Alur Audit
+    const flowParticles = [];
+    for (let i = 0; i < 8; i++) {
+      const pMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 12, 12),
+        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xfbbf24 })
+      );
+      scene.add(pMesh);
+      flowParticles.push({ mesh: pMesh, t: i / 8 });
+    }
+
+    // =========================================================================
+    // 5. AKTOR MANUSIA REALISTIS (ARTIKULASI KEPALA, RAMBUT, LENGAN, SEPATU)
+    // =========================================================================
+    const animatedHumans = [];
+
+    function createRealisticHuman({ x, z, rotY, shirtColor, pantsColor, skinColor = 0xf1c27d, hairColor = 0x1e293b, isSitting = false, hasTie = false, gesture = 'idle' }) {
+      const person = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.55 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.65 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.75 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.85 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 });
+
+      const baseH = isSitting ? 0.95 : 1.55;
+
+      // Torso (Jas / Kemeja rapi)
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.88, 16), shirtMat);
+      torso.position.y = baseH + 0.44;
+      torso.scale.set(1.15, 1, 0.75);
+      torso.castShadow = true;
+      person.add(torso);
+
+      // Dasi jika formal
+      if (hasTie) {
+        const tie = new THREE.Mesh(
+          new THREE.BoxGeometry(0.08, 0.48, 0.04),
+          new THREE.MeshStandardMaterial({ color: 0xdc2626 })
+        );
+        tie.position.set(0, baseH + 0.52, 0.2);
+        person.add(tie);
+      }
+
+      // Lanyard / ID Card KAP atau PT NNS
+      const badge = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, 0.15, 0.03),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+      );
+      badge.position.set(0.14, baseH + 0.55, 0.21);
+      person.add(badge);
+
+      // Leher & Kepala
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.1, 0.14, 12), skinMat);
+      neck.position.y = baseH + 0.93;
+      person.add(neck);
+
+      const headGroup = new THREE.Group();
+      headGroup.position.y = baseH + 1.16;
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 20), skinMat);
+      head.scale.set(0.92, 1.05, 0.96);
+      head.castShadow = true;
+      headGroup.add(head);
+
+      // Rambut Rapih
+      const hair = new THREE.Mesh(
+        new THREE.SphereGeometry(0.248, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58),
+        hairMat
+      );
+      hair.position.set(0, 0.03, -0.02);
+      hair.rotation.x = -0.18;
+      headGroup.add(hair);
+
+      person.add(headGroup);
+
+      // Lengan Kiri & Kanan
+      const armGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.68, 12);
+      const leftArm = new THREE.Mesh(armGeo, shirtMat);
+      leftArm.position.set(-0.36, baseH + 0.52, 0.06);
+      leftArm.rotation.z = 0.12;
+      leftArm.rotation.x = gesture === 'point' ? -0.9 : -0.25;
+      leftArm.castShadow = true;
+      person.add(leftArm);
+
+      const rightArm = new THREE.Mesh(armGeo, shirtMat);
+      rightArm.position.set(0.36, baseH + 0.52, 0.06);
+      rightArm.rotation.z = -0.12;
+      rightArm.rotation.x = gesture === 'point' ? -1.15 : (isSitting ? -0.65 : -0.2);
+      rightArm.castShadow = true;
+      person.add(rightArm);
+
+      // Kaki & Sepatu
+      if (isSitting) {
+        // Paha horizontal
+        [-0.14, 0.14].forEach(lx => {
+          const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.095, 0.55, 12), pantsMat);
+          thigh.rotation.x = Math.PI / 2;
+          thigh.position.set(lx, baseH - 0.02, 0.25);
+          thigh.castShadow = true;
+          person.add(thigh);
+
+          const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.075, 0.65, 12), pantsMat);
+          calf.position.set(lx, 0.52, 0.5);
+          calf.castShadow = true;
+          person.add(calf);
+
+          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.26), shoeMat);
+          shoe.position.set(lx, 0.2, 0.56);
+          person.add(shoe);
+        });
+      } else {
+        [-0.14, 0.14].forEach(lx => {
+          const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.085, 1.35, 12), pantsMat);
+          leg.position.set(lx, 0.88, 0);
+          leg.castShadow = true;
+          person.add(leg);
+
+          const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.28), shoeMat);
+          shoe.position.set(lx, 0.22, 0.06);
+          person.add(shoe);
+        });
+      }
+
+      person.position.set(x, 0.15, z);
+      person.rotation.y = rotY;
+      scene.add(person);
+
+      animatedHumans.push({ headGroup, rightArm, gesture, phase: Math.random() * Math.PI * 2 });
+      return person;
+    }
+
+    // =========================================================================
+    // 6. FURNITUR KANTOR, LAPTOP, ARSIP, TANAMAN & PAPAN TEMUAN PER ZONA
+    // =========================================================================
+    function createOfficeDesk(x, z, w, d, rotY = 0) {
+      const grp = new THREE.Group();
+      // Top meja kayu oak modern
+      const top = new THREE.Mesh(
+        new THREE.BoxGeometry(w, 0.12, d),
+        new THREE.MeshStandardMaterial({ color: 0xc29b70, roughness: 0.45 })
+      );
+      top.position.y = 1.15;
+      top.castShadow = true;
+      top.receiveShadow = true;
+      grp.add(top);
+
+      // Kaki besi hitam industrial
+      const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.3 });
+      [[-w/2 + 0.15, -d/2 + 0.15], [w/2 - 0.15, -d/2 + 0.15], [-w/2 + 0.15, d/2 - 0.15], [w/2 - 0.15, d/2 - 0.15]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.1, 0.08), legMat);
+        leg.position.set(lx, 0.6, lz);
+        leg.castShadow = true;
+        grp.add(leg);
+      });
+
+      grp.position.set(x, 0.18, z);
+      grp.rotation.y = rotY;
+      scene.add(grp);
+      return grp;
+    }
+
+    function createLaptop(x, y, z, rotY = 0, screenColor = 0x38bdf8) {
+      const grp = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.03, 0.38),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.25 })
+      );
+      grp.add(body);
+
+      const screen = new THREE.Mesh(
+        new THREE.BoxGeometry(0.55, 0.36, 0.02),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, emissive: screenColor, emissiveIntensity: 0.35 })
+      );
+      screen.position.set(0, 0.18, -0.18);
+      screen.rotation.x = -0.22;
+      grp.add(screen);
+
+      grp.position.set(x, y, z);
+      grp.rotation.y = rotY;
+      scene.add(grp);
+    }
+
+    function createOfficeChair(x, z, rotY = 0, color = 0x1e293b) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.6 });
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.1, 0.62), mat);
+      seat.position.y = 0.72;
+      seat.castShadow = true;
+      grp.add(seat);
+
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.65, 0.1), mat);
+      back.position.set(0, 1.08, -0.26);
+      back.castShadow = true;
+      grp.add(back);
+
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.55), trimDarkMat);
+      stem.position.y = 0.45;
+      grp.add(stem);
+
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.06, 12), trimDarkMat);
+      base.position.y = 0.2;
+      grp.add(base);
+
+      grp.position.set(x, 0.15, z);
+      grp.rotation.y = rotY;
+      scene.add(grp);
+    }
+
+    function createPottedPlant(x, z, scale = 1) {
+      const grp = new THREE.Group();
+      const pot = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.34 * scale, 0.24 * scale, 0.55 * scale, 16),
+        new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 })
+      );
+      pot.position.y = 0.45 * scale;
+      pot.castShadow = true;
+      grp.add(pot);
+
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65 });
+      for (let i = 0; i < 6; i++) {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.28 * scale, 10, 10), leafMat);
+        const ang = (i / 6) * Math.PI * 2;
+        leaf.position.set(Math.cos(ang) * 0.22 * scale, (0.85 + (i % 2) * 0.22) * scale, Math.sin(ang) * 0.22 * scale);
+        leaf.scale.set(1.2, 0.7, 0.8);
+        leaf.castShadow = true;
+        grp.add(leaf);
+      }
+      grp.position.set(x, 0.15, z);
+      scene.add(grp);
+    }
+
+    function createBinderStack(x, y, z, colors) {
+      colors.forEach((col, i) => {
+        const binder = new THREE.Mesh(
+          new THREE.BoxGeometry(0.42, 0.11, 0.32),
+          new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 })
+        );
+        binder.position.set(x + (Math.random() - 0.5) * 0.04, y + i * 0.115, z);
+        binder.rotation.y = (Math.random() - 0.5) * 0.25;
+        binder.castShadow = true;
+        scene.add(binder);
+      });
+    }
+
+    // Tanaman Sudut Ruangan untuk Kesan Hidup & Realistis
+    createPottedPlant(-19.5, -19.5, 1.25);
+    createPottedPlant(19.5, -19.5, 1.15);
+    createPottedPlant(19.5, 19.5, 1.15);
+    createPottedPlant(-19.5, 19.5, 1.25);
+    createPottedPlant(-2.0, -2.0, 0.85);
+    createPottedPlant(2.0, 2.0, 0.85);
+
+    // -------------------------------------------------------------------------
+    // ZONA 1 (KIRI BELAKANG): PERENCANAAN, MATERIALITAS (SA 320) & ANALITIS AWAL
+    // -------------------------------------------------------------------------
+    createOfficeDesk(-11, -11, 4.8, 2.1, 0);
+    createLaptop(-11.8, 1.4, -11.2, 0.2, 0x38bdf8);
+    createLaptop(-9.8, 1.4, -10.8, -0.3, 0x38bdf8);
+    createBinderStack(-12.7, 1.45, -10.6, [0x0284c7, 0x1e3a8a, 0xf8fafc]);
+
+    // Papan Kaca Bercahaya Materialitas SA 320 di Dinding Belakang Z1
+    const z1BoardTex = createSignTexture(
+      '#082f49', '#38bdf8',
+      'KKP A.100 • MATERIALITAS (SA 320)',
+      [
+        'PM (5% EBT)  : Rp 47.150.000',
+        'TE (50% PM)  : Rp 23.575.000',
+        'SUM (5% TE)  : Rp  1.178.750',
+        'ANOMALI NETO : -Rp210.000.000'
+      ],
+      '#38bdf8'
+    );
+    const z1Board = new THREE.Mesh(
+      new THREE.BoxGeometry(6.8, 3.4, 0.16),
+      new THREE.MeshStandardMaterial({ map: z1BoardTex, roughness: 0.2, emissive: 0x0284c7, emissiveIntensity: 0.18 })
+    );
+    z1Board.position.set(-11.5, 3.2, -21.1);
+    scene.add(z1Board);
+    registerInteractive(z1Board, 1, 'KKP A.100', 'Matriks Materialitas PM/TE/SUM & Analitis Awal');
+
+    // Aktor Manusia Zona 1
+    createOfficeChair(-11.8, -11.9, 0, 0x1e293b);
+    createRealisticHuman({ x: -11.8, z: -11.9, rotY: 0, shirtColor: 0xf8fafc, pantsColor: 0x1e3a8a, isSitting: true, hasTie: true });
+    // Senior Auditor menunjuk papan materialitas
+    createRealisticHuman({ x: -14.8, z: -18.5, rotY: 2.6, shirtColor: 0x0f172a, pantsColor: 0x0f172a, hasTie: true, gesture: 'point' });
+    // Accounting Manager PT NNS menyerahkan berkas WTB
+    createRealisticHuman({ x: -8.6, z: -9.5, rotY: -2.4, shirtColor: 0x475569, pantsColor: 0x1e293b, gesture: 'idle' });
+
+    // -------------------------------------------------------------------------
+    // ZONA 2 (KANAN BELAKANG): EVALUASI PENGENDALIAN INTERNAL & TOC (KKP B.200)
+    // -------------------------------------------------------------------------
+    createOfficeDesk(11, -11, 5.0, 2.2, 0);
+    createLaptop(10.2, 1.4, -11.1, 0.15, 0xef4444);
+    createBinderStack(12.6, 1.45, -11.0, [0xdc2626, 0x991b1b, 0xfef2f2, 0xdc2626]);
+
+    // Papan Peringatan Control Risk Tinggi (SA 330)
+    const z2BoardTex = createSignTexture(
+      '#450a0a', '#ef4444',
+      'KKP B.200 • TEST OF CONTROLS (SA 330)',
+      [
+        'CONTROL RISK : TINGGI (5/5 GAGAL)',
+        'TOC-01: Bypass Kredit PT Sinar Abadi',
+        'TOC-02: Duplikat INV-8802 & BOL-5503',
+        'TOC-05: Rangkap Tugas Kas & AR (Riko)'
+      ],
+      '#f87171'
+    );
+    const z2Board = new THREE.Mesh(
+      new THREE.BoxGeometry(6.8, 3.4, 0.16),
+      new THREE.MeshStandardMaterial({ map: z2BoardTex, roughness: 0.25, emissive: 0xdc2626, emissiveIntensity: 0.2 })
+    );
+    z2Board.position.set(11.5, 3.2, -21.1);
+    scene.add(z2Board);
+    registerInteractive(z2Board, 2, 'KKP B.200', 'Evaluasi TOC: 5/5 Kontrol Gagal (Control Risk Maksimum)');
+
+    // Aktor Manusia Zona 2 (Walkthrough & Wawancara Billing)
+    createOfficeChair(11.6, -11.9, 0, 0x334155);
+    createRealisticHuman({ x: 11.6, z: -11.9, rotY: 0, shirtColor: 0xfca5a5, pantsColor: 0x334155, isSitting: true });
+    createRealisticHuman({ x: 8.8, z: -10.5, rotY: 1.57, shirtColor: 0xf8fafc, pantsColor: 0x1e3a8a, hasTie: true, gesture: 'point' });
+    createRealisticHuman({ x: 13.5, z: -15.5, rotY: -0.4, shirtColor: 0xe2e8f0, pantsColor: 0x0f172a, gesture: 'idle' });
+
+    // -------------------------------------------------------------------------
+    // ZONA 3 (KANAN DEPAN): SUBSTANTIF, KONFIRMASI & FORENSIK LAPPING (C.100)
+    // -------------------------------------------------------------------------
+    createOfficeDesk(11, 11, 5.2, 2.2, 0);
+    createLaptop(10.0, 1.4, 11.0, 2.9, 0xfbbf24);
+    createBinderStack(12.8, 1.45, 10.8, [0xd97706, 0xf59e0b, 0x78350f]);
+
+    // Papan Bukti Forensik Lapping & Konfirmasi SA 505 (Berdiri di Sisi Kanan)
+    const z3BoardTex = createSignTexture(
+      '#422006', '#f59e0b',
+      'KKP C.100-200 • SUBSTANTIF & ISA 240',
+      [
+        'LAPPING KAS  : Rp 50.000.000 (Riko)',
+        'PRELISTING   : Rp255jt vs BANK Rp205jt',
+        'CM-1209      : Memo Kredit Fiktif 31 Des',
+        'KONFIRMASI   : 4 Jawab / 2 Pending'
+      ],
+      '#fbbf24'
+    );
+    const z3Board = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 3.3, 6.4),
+      new THREE.MeshStandardMaterial({ map: z3BoardTex, roughness: 0.3, emissive: 0xd97706, emissiveIntensity: 0.18 })
+    );
+    z3Board.position.set(19.8, 2.9, 11.0);
+    scene.add(z3Board);
+    registerInteractive(z3Board, 3, 'KKP C.100–C.200', 'Forensik Lapping Rp50jt, CM-1209 Fiktif & Konfirmasi SA 505');
+
+    // Dokumen Bukti Raksasa Berdiri (Exhibition Evidence Cards) di Zona 3
+    const docInvTex = createDocumentTexture('INV-8803 • F-03', 'PT Sinar Abadi (30 Des)', 'Rp 240.000.000', 'BELUM DIKIRIM', '#dc2626');
+    const docInvMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.7, 2.2, 0.08),
+      new THREE.MeshStandardMaterial({ map: docInvTex, roughness: 0.4 })
+    );
+    docInvMesh.position.set(4.5, 2.1, 14.5);
+    docInvMesh.rotation.y = 0.55;
+    docInvMesh.castShadow = true;
+    scene.add(docInvMesh);
+    registerInteractive(docInvMesh, 3, 'TEMUAN F-03', 'INV-8803 Rp240jt: Penjualan Prematur Tanpa BoL');
+
+    const docCmTex = createDocumentTexture('CM-1209 • F-05', 'PT Baja Perkasa (31 Des)', 'Rp  50.000.000', 'RETUR FIKTIF', '#d97706');
+    const docCmMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.7, 2.2, 0.08),
+      new THREE.MeshStandardMaterial({ map: docCmTex, roughness: 0.4 })
+    );
+    docCmMesh.position.set(6.6, 2.1, 16.2);
+    docCmMesh.rotation.y = 0.45;
+    docCmMesh.castShadow = true;
+    scene.add(docCmMesh);
+    registerInteractive(docCmMesh, 3, 'TEMUAN F-05', 'CM-1209 Rp50jt: Penutup Skema Lapping Kas');
+
+    // Aktor Manusia Zona 3 (Auditor Forensik memeriksa Sdr. Riko)
+    createOfficeChair(11.6, 11.9, Math.PI, 0x1e293b);
+    createRealisticHuman({ x: 11.6, z: 11.9, rotY: Math.PI, shirtColor: 0xfde047, pantsColor: 0x334155, isSitting: true });
+    createRealisticHuman({ x: 8.8, z: 11.2, rotY: 1.4, shirtColor: 0xf8fafc, pantsColor: 0x1e3a8a, hasTie: true, gesture: 'point' });
+
+    // -------------------------------------------------------------------------
+    // ZONA 4 (KIRI DEPAN): REKONSILIASI PROPOSED AJE & QUALITY GATE (D.100)
+    // -------------------------------------------------------------------------
+    // Meja Konferensi Eksekutif Bundar
+    const confTable = new THREE.Mesh(
+      new THREE.CylinderGeometry(2.7, 2.7, 0.16, 36),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.3, metalness: 0.2 })
+    );
+    confTable.position.set(-11, 1.32, 11);
+    confTable.castShadow = true;
+    confTable.receiveShadow = true;
+    scene.add(confTable);
+
+    const confPedestal = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.55, 0.85, 1.15, 20),
+      trimDarkMat
+    );
+    confPedestal.position.set(-11, 0.72, 11);
+    scene.add(confPedestal);
+
+    createLaptop(-11.8, 1.42, 10.6, 0.8, 0x10b981);
+    createLaptop(-10.2, 1.42, 11.4, -2.2, 0x10b981);
+
+    // Layar Presentasi Proposed AJE (Dinding Kiri Z4)
+    const z4BoardTex = createSignTexture(
+      '#022c22', '#10b981',
+      'KKP D.100 • PROPOSED AJE (PSAK 115)',
+      [
+        'TOTAL AJE (5 JURNAL): Rp510.000.000',
+        'DAMPAK PENJUALAN NETO: -Rp210.000.000',
+        'KOREKSI PIUTANG BRUTO: -Rp260.000.000',
+        'INTEGRITY CHECKS     : ALL PASS (4/4)'
+      ],
+      '#34d399'
+    );
+    const z4Board = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 3.4, 6.8),
+      new THREE.MeshStandardMaterial({ map: z4BoardTex, roughness: 0.2, emissive: 0x059669, emissiveIntensity: 0.2 })
+    );
+    z4Board.position.set(-21.1, 3.2, 11.0);
+    scene.add(z4Board);
+    registerInteractive(z4Board, 4, 'KKP D.100', 'Schedule of Proposed AJE Rp510jt (Seimbang)');
+
+    // Plang Quality Gate Opini Ditunda (SA 700 / SA 705)
+    const gateTex = createSignTexture(
+      '#450a0a', '#ef4444',
+      'QUALITY GATE • SA 700 / SA 705',
+      [
+        'STATUS: OPINI AUDIT DITUNDA',
+        '5 SYARAT WAJIB BELUM TERPENUHI:',
+        '• Uji Prelisting/CM Jan-Nov 2025',
+        '• Konf. Bank, Legal & Rep. Letter'
+      ],
+      '#fca5a5'
+    );
+    const gateBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 2.3, 4.4),
+      new THREE.MeshStandardMaterial({ map: gateTex, roughness: 0.25, emissive: 0xdc2626, emissiveIntensity: 0.25 })
+    );
+    gateBoard.position.set(-3.2, 1.7, 13.5);
+    gateBoard.rotation.y = -0.35;
+    gateBoard.castShadow = true;
+    scene.add(gateBoard);
+    registerInteractive(gateBoard, 4, 'QUALITY GATE SA 700', 'Opini Audit Final Ditunda Hingga 5 Syarat Terpenuhi');
+
+    // Aktor Manusia Zona 4 (Audit Partner presentasi ke Direksi PT NNS)
+    createRealisticHuman({ x: -16.8, z: 11.0, rotY: 1.57, shirtColor: 0x0f172a, pantsColor: 0x0f172a, hasTie: true, gesture: 'point' });
+    createOfficeChair(-8.2, 10.2, -1.57, 0x1e293b);
+    createRealisticHuman({ x: -8.2, z: 10.2, rotY: -1.57, shirtColor: 0xf8fafc, pantsColor: 0x334155, isSitting: true, hasTie: true });
+    createOfficeChair(-8.2, 12.0, -1.57, 0x1e293b);
+    createRealisticHuman({ x: -8.2, z: 12.0, rotY: -1.57, shirtColor: 0x64748b, pantsColor: 0x0f172a, isSitting: true });
+
+    // =========================================================================
+    // 7. RAYCASTING INTERAKTIF (HOVER & KLIK OBJEK 3D)
+    // =========================================================================
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const tooltip = document.getElementById('hover-tooltip');
+    const tooltipTag = document.getElementById('tooltip-tag');
+    const tooltipTitle = document.getElementById('tooltip-title');
+    let hoveredMesh = null;
+
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactiveObjects);
+
+      if (hits.length > 0) {
+        const obj = hits[0].object;
+        hoveredMesh = obj;
+        document.body.style.cursor = 'pointer';
+        tooltipTag.textContent = obj.userData.tag;
+        tooltipTitle.textContent = obj.userData.title;
+        tooltip.style.left = `${e.clientX}px`;
+        tooltip.style.top = `${e.clientY}px`;
+        tooltip.classList.remove('hidden');
+      } else {
+        hoveredMesh = null;
+        document.body.style.cursor = 'default';
+        tooltip.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('click', (e) => {
+      if (hoveredMesh && e.target.tagName === 'CANVAS') {
+        focusZone(hoveredMesh.userData.zoneId);
+        if (!isPanelOpen) toggleAuditPanel();
+      }
+    });
+
+    // =========================================================================
+    // 8. KAMERA ISOMETRIK SMOOTH TRANSITION & ANIMASI LOOP
+    // =========================================================================
+    const cameraPresets = {
+      0: { pos: new THREE.Vector3(31, 34, 38), look: new THREE.Vector3(0, 1.2, 0) },
+      1: { pos: new THREE.Vector3(-11.5, 13.5, 2.5), look: new THREE.Vector3(-11.5, 2.2, -14.5) },
+      2: { pos: new THREE.Vector3(11.5, 13.5, 2.5), look: new THREE.Vector3(11.5, 2.2, -14.5) },
+      3: { pos: new THREE.Vector3(2.5, 13.5, 12.0), look: new THREE.Vector3(13.5, 2.0, 12.0) },
+      4: { pos: new THREE.Vector3(1.5, 13.5, 12.0), look: new THREE.Vector3(-13.5, 2.2, 11.5) }
+    };
+
+    let targetPos = cameraPresets[0].pos.clone();
+    let targetLook = cameraPresets[0].look.clone();
+    let isCamMoving = false;
+
+    function focusZone(id) {
+      currentZone = id;
+      targetPos.copy(cameraPresets[id].pos);
+      targetLook.copy(cameraPresets[id].look);
+      isCamMoving = true;
+      renderPanel();
+
+      document.querySelectorAll('.zone-btn').forEach((btn, idx) => {
+        if (idx === id) {
+          btn.className = 'zone-btn active-zone-btn px-3.5 py-2 rounded-full text-xs whitespace-nowrap transition';
+        } else {
+          btn.className = 'zone-btn text-slate-300 hover:text-white hover:bg-white/10 px-3.5 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition';
+        }
+      });
+    }
+
+    // Inisialisasi
+    camera.position.copy(cameraPresets[0].pos);
+    controls.target.copy(cameraPresets[0].look);
+    renderPanel();
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      // Transisi Kamera Halus
+      if (isCamMoving) {
+        camera.position.lerp(targetPos, 0.06);
+        controls.target.lerp(targetLook, 0.06);
+        if (camera.position.distanceTo(targetPos) < 0.08) {
+          isCamMoving = false;
+        }
+      }
+
+      // Animasi Partikel Data di Pipa Alur Audit
+      flowParticles.forEach(p => {
+        p.t = (p.t + 0.0018) % 1;
+        const pt = conduitCurve.getPointAt(p.t);
+        p.mesh.position.copy(pt);
+      });
+
+      // Animasi Halus Aktor Manusia (Gerak Kepala & Gestur Diskusi)
+      animatedHumans.forEach(h => {
+        h.headGroup.rotation.y = Math.sin(elapsed * 1.4 + h.phase) * 0.14;
+        if (h.gesture === 'point') {
+          h.rightArm.rotation.x = -1.15 + Math.sin(elapsed * 2.5 + h.phase) * 0.12;
+        }
+      });
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = function () {
+      animate();
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
